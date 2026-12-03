@@ -40,15 +40,15 @@ const exhibition: Entry[] = [
   { date: '2024.01', ko: '홍익대학교 시오리 전시 “Unknown”', en: 'Siori, Hongik — “Unknown”', work: ['개인작 ‘욕망과 탐욕’', 'Solo work ‘Desire and Greed’'] },
 ];
 
-// Each section reads like the disciplines above: a small heading, then one serif line per entry with its year
-// set small beside it, and the work shown (if any) quietly underneath.
+// Each section: its name in the left column, then one row per entry — year, what it was, and the work shown (if any)
+// in grey beneath. Left-aligned sans so Korean and English sit equally well.
 function CvList({ title, entries }: { title: string; entries: Entry[] }) {
   const t = useT();
   return <section className="about-cv-block" aria-label={title}>
     <h2>{title}</h2>
     <ul>{entries.map(entry => <li key={entry.date + entry.en}>
-      <span>{t(entry.ko, entry.en)} <sup>{entry.date.slice(0, 4)}</sup></span>
-      {entry.work && <small>{t(...entry.work)}</small>}
+      <span className="about-cv-year">{entry.date.slice(0, 4)}</span>
+      <span className="about-cv-text">{t(entry.ko, entry.en)}{entry.work && <small>{t(...entry.work)}</small>}</span>
     </li>)}</ul>
   </section>;
 }
@@ -66,10 +66,6 @@ export default function About() {
       <section className="about-opening">
         <h1>Exploring the space between<br />objects, people and the<br />stories that connect them.</h1>
         <p>Lee Jae Woong — Industrial Designer</p>
-      </section>
-      <section className="about-disciplines" aria-label="Design disciplines">
-        <div><h2>Product Design</h2><p>Objects<br />Robotics<br />Wearable Devices<br />Design Engineering</p></div>
-        <div><h2>Visual Exploration</h2><p>Image Making<br />3D Design<br />Speculative Design<br />Fashion &amp; Space</p></div>
       </section>
       <div className="about-cv">
         <CvList title="Collaboration" entries={collaboration} />
