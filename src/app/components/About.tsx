@@ -66,17 +66,14 @@ export default function About() {
       <section className="about-opening">
         <h1>Exploring the space between<br />objects, people and the<br />stories that connect them.</h1>
         <p>Lee Jae Woong — Industrial Designer</p>
+        <div id="contact" className="about-opening-contact"><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="tel:+821023809280">010-2380-9280</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a></div>
       </section>
       <div className="about-cv">
         <CvList title="Collaboration" entries={collaboration} />
         <CvList title="Exhibition" entries={exhibition} />
         <CvList title="Experience" entries={experience} />
       </div>
-      <section id="contact" className="about-contact-section">
-        <div className="about-press"><h2>Selected Press</h2><a href="https://www.dezeen.com/2025/12/15/wearable-device-for-sensory-problems-among-projects-from-hongik-university/" target="_blank" rel="noopener noreferrer">Dezeen <sup>2025</sup></a><p>LUNARIS</p></div>
-        <div className="about-contact"><h2>Contact</h2><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="tel:+821023809280">010-2380-9280</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button></div>
-      </section>
-      <footer className="about-bottom"><Link to="/">LJ .W</Link><span>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>
+      <footer className="about-bottom"><Link to="/">LJ .W</Link><span className="about-bottom-name"><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>
     </main>
     <ContactDialog open={contactOpen} onClose={() => setContactOpen(false)} dark={false} />
   </SiteShell>;
