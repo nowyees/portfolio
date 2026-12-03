@@ -690,8 +690,8 @@
 .about-opening h1 > span:first-child { gap:0; }
 .about-pill { flex:1 0 .9em; height:.7em; margin-top:.06em; border:.065em solid currentColor; border-radius:999px; }
 .about-arrow { flex:1 0 1.1em; min-width:0; width:0; display:flex; align-items:center; height:.36em; margin-top:.24em; margin-left:-.06em; }
-.about-arrow i { flex:1; height:.05em; margin-right:-.02em; background:currentColor; }
-.about-arrow svg { flex:none; height:100%; width:auto; fill:currentColor; }
+.about-arrow i { flex:1; height:.07em; margin-right:-.06em; background:currentColor; }
+.about-arrow svg { flex:none; height:100%; width:auto; overflow:visible; fill:none; stroke:currentColor; stroke-width:4.4; stroke-linejoin:miter; }
 .about-opening > p { margin-top:56px; }
 .about-cv { padding-top:clamp(80px, 14dvh, 160px); }
 @media (max-width:760px) {
@@ -701,6 +701,6 @@
   .about-cv { padding-top:72px; }
 }
 /* the opening in a heavy grotesk, like the reference */
-.about-opening h1 { font:600 clamp(34px,4vw,72px)/1.08 'Inter Tight', var(--sans); letter-spacing:-.03em; }
+.about-opening h1 { font:700 clamp(32px,3.8vw,68px)/1.08 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.03em; }
 .about-pill { border-width:.075em; }
 @media (max-width:760px) { .about-opening h1 { font-size:clamp(22px, 6.8vw, 38px); } }

@@ -67,7 +67,7 @@ export default function About() {
         <h1 aria-label="Exploring the space between objects, people and the stories that connect them.">
           <span aria-hidden="true">Exploring the space between</span>
           <span aria-hidden="true"><i className="about-pill" />objects, people and the</span>
-          <span aria-hidden="true">stories that connect them<span className="about-arrow"><i /><svg viewBox="0 0 16 24"><path d="M16 12C11 10.8 7.6 7.4 6 2L3 3.2C4.4 7.4 6.6 9.6 8.6 10.4H0v3.2h8.6C6.6 14.4 4.4 16.6 3 20.8L6 22C7.6 16.6 11 13.2 16 12Z" /></svg></span></span>
+          <span aria-hidden="true">stories that connect them<span className="about-arrow"><i /><svg viewBox="0 0 16 24"><path d="M3.5 1.2C5.6 6.8 9 10.5 14.6 12C9 13.5 5.6 17.2 3.5 22.8" /></svg></span></span>
         </h1>
         <p>Lee Jae Woong — Industrial Designer</p>
         <div id="contact" className="about-opening-contact"><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="tel:+821023809280">010-2380-9280</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a></div>
