@@ -64,7 +64,11 @@ export default function About() {
   return <SiteShell active="about">
     <main className="about-page">
       <section className="about-opening">
-        <h1>Exploring the space between<br />objects, people and the<br />stories that connect them.</h1>
+        <h1 aria-label="Exploring the space between objects, people and the stories that connect them.">
+          <span aria-hidden="true">Exploring the space between</span>
+          <span aria-hidden="true"><i className="about-pill" />objects, people and the</span>
+          <span aria-hidden="true">stories that connect them<svg className="about-arrow" viewBox="0 0 64 16"><path d="M0 8h61M54 1.5 61.5 8 54 14.5" /></svg></span>
+        </h1>
         <p>Lee Jae Woong — Industrial Designer</p>
         <div id="contact" className="about-opening-contact"><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="tel:+821023809280">010-2380-9280</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a></div>
       </section>

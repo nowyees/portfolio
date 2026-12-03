@@ -681,3 +681,22 @@
   .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { gap:6px; }
 }
 @media (max-width:760px) { body:has(.lab) .editorial-nav::before { height:68px; } }
+
+/* About opening: one justified serif block (every line the same width), a pill opening the second line and a long
+   arrow closing the last, centred as a whole on the page. */
+.about-opening { min-height:auto; padding:clamp(150px, 26dvh, 280px) 24px 0; }
+.about-opening h1 { width:fit-content; max-width:100%; margin:0 auto; text-align:left; }
+.about-opening h1 > span { display:flex; align-items:center; justify-content:space-between; gap:.22em; white-space:nowrap; }
+.about-opening h1 > span:first-child { gap:0; }
+.about-pill { flex:1 0 .9em; height:.7em; margin-top:.06em; border:.065em solid currentColor; border-radius:999px; }
+.about-arrow { flex:1 0 1.1em; min-width:0; width:0; height:.42em; margin-top:.08em; fill:none; stroke:currentColor; stroke-width:2.4; overflow:visible; }
+.about-arrow path { vector-effect:non-scaling-stroke; }
+.about-opening > p { margin-top:56px; }
+.about-cv { padding-top:clamp(80px, 14dvh, 160px); }
+@media (max-width:760px) {
+  .about-opening { padding:22dvh 16px 0; }
+  .about-opening h1 { font-size:clamp(24px, 7.4vw, 40px); }
+  .about-arrow { stroke-width:1.6; }
+  .about-opening > p { margin-top:40px; }
+  .about-cv { padding-top:72px; }
+}
