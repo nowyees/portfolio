@@ -640,19 +640,14 @@
   .editorial-lang { position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:26px; white-space:nowrap; }
 }
 
-/* Phones: only the four pages, the current one in a black pill, starting at the left edge where the brand was. The brand
-   is hidden (SPACE already leads home) and KR / EN sits small at the right edge, so the menu reads as one clear row. */
+/* Phones: only the four pages, centred, the current one in a black pill. The brand is hidden (SPACE already leads home)
+   and KR / EN sits small at the right edge, so the menu reads as one clear row. */
 @media (max-width:760px) {
   .editorial-brand { display:none; }
-  .editorial-nav { top:16px; }
+  /* centred in the room left of KR / EN, so the menu never runs into it */
+  .editorial-nav { top:16px; padding-right:52px; }
   .editorial-nav-center, .editorial-nav-center:has(.is-exposed) { max-width:100%; padding:4px 0; }
-  .editorial-nav { justify-content:flex-start; }
-  /* left-aligned where the brand used to start: the first word lines up with the page's 16px gutter */
-  .editorial-nav-center, .editorial-nav-center:has(.is-exposed) { justify-content:flex-start; padding-left:6px; }
-  .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { position:static; gap:2px; }
-  /* the four pages spread across the header, from the left gutter to just before KR / EN */
-  .editorial-nav-center, .editorial-nav-center:has(.is-exposed) { width:calc(100% - 64px); }
-  .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { flex:1; justify-content:space-between; }
+  .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { position:static; gap:10px; }
   .editorial-nav nav:has(.is-exposed) .editorial-tab { overflow:visible; min-height:36px; }
   .editorial-nav nav:has(.is-exposed) .editorial-tab-label { padding:6px 10px 5px; border-radius:999px; font-size:13px; letter-spacing:.01em; }
   .editorial-tab.is-exposed .editorial-tab-label { opacity:.5; }
@@ -662,5 +657,6 @@
 }
 @media (max-width:380px) {
   .editorial-nav nav:has(.is-exposed) .editorial-tab-label { padding:6px 8px 5px; font-size:12px; }
+  .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { gap:6px; }
 }
 @media (max-width:760px) { body:has(.lab) .editorial-nav::before { height:68px; } }
