@@ -7,19 +7,19 @@ import { useT } from '../../lib/i18n';
 // The résumé (2026.11): each entry is [date, Korean, English], with an optional work shown beneath it.
 type Entry = { date: string; ko: string; en: string; work?: [string, string] };
 const collaboration: Entry[] = [
-  { date: '2026', ko: 'Hyundai 미래 홈 로보틱스 프로젝트', en: 'Hyundai — Future Home Robotics' },
-  { date: '2026', ko: '롯데 ‘2026 롯데 디자인 전략회의’ 로봇 프로젝트', en: 'Lotte — Robot for the 2026 Lotte Design Strategy Meeting' },
-  { date: '2026', ko: '청와대 ‘CHANGE’ 프로젝트', en: 'Cheong Wa Dae — ‘CHANGE’' },
-  { date: '2025', ko: 'Hyundai AI for Design UX 프로젝트', en: 'Hyundai — AI for Design UX' },
-  { date: '2025', ko: 'LG전자 ‘미래 홈스크린’ 프로젝트', en: 'LG Electronics — Future Home Screen' },
-  { date: '2024', ko: 'NAVER × APPLE Vision Pro 앱 프로젝트', en: 'NAVER × Apple — Vision Pro app' },
-  { date: '2024', ko: '수원 소방청 폐소방복 리사이클링 프로젝트', en: 'Suwon Fire Department — Recycling retired turnout gear' },
-  { date: '2024', ko: 'Volkswagen 미래 전기차 충전소 디자인 프로젝트', en: 'Volkswagen — Future EV charging station' },
+  { date: '2026', ko: 'Hyundai — 미래 홈 로보틱스', en: 'Hyundai — Future Home Robotics' },
+  { date: '2026', ko: '롯데 — 2026 디자인 전략회의 로봇', en: 'Lotte — Robot for the 2026 Lotte Design Strategy Meeting' },
+  { date: '2026', ko: '청와대 — ‘CHANGE’', en: 'Cheong Wa Dae — ‘CHANGE’' },
+  { date: '2025', ko: 'Hyundai — AI for Design UX', en: 'Hyundai — AI for Design UX' },
+  { date: '2025', ko: 'LG전자 — 미래 홈스크린', en: 'LG Electronics — Future Home Screen' },
+  { date: '2024', ko: 'NAVER × Apple — Vision Pro 앱', en: 'NAVER × Apple — Vision Pro app' },
+  { date: '2024', ko: '수원 소방청 — 폐소방복 리사이클링', en: 'Suwon Fire Department — Recycling retired turnout gear' },
+  { date: '2024', ko: 'Volkswagen — 미래 전기차 충전소', en: 'Volkswagen — Future EV charging station' },
 ];
 const experience: Entry[] = [
   { date: '2026.10', ko: 'Hyundai ZER01NE 이그나이트', en: 'Hyundai ZER01NE Ignite' },
   { date: '2026.08', ko: '롯데 ‘Creative Board’ AI 컨퍼런스 강의요원', en: 'Lotte ‘Creative Board’ AI conference — teaching staff' },
-  { date: '2025.06', ko: 'Spheri; Philips 공기청정기 프로젝트', en: 'Spheri; Philips air purifier project' },
+  { date: '2025.06', ko: 'Spheri; Philips 공기청정기', en: 'Spheri; Philips air purifier project' },
   { date: '2025.03', ko: '산업디자인과 졸업전시 굿즈 프로젝트 팀장', en: 'Team lead, graduation show goods (Industrial Design)' },
   { date: '2024.09', ko: 'IDEEA NEXT PACE Winner', en: 'IDEEA NEXT PACE — Winner' },
   { date: '2024.09', ko: 'iid Lab 학부 연구생', en: 'Undergraduate researcher, iid Lab' },
@@ -40,71 +40,45 @@ const exhibition: Entry[] = [
   { date: '2024.01', ko: '홍익대학교 시오리 전시 “Unknown”', en: 'Siori, Hongik — “Unknown”', work: ['개인작 ‘욕망과 탐욕’', 'Solo work ‘Desire and Greed’'] },
 ];
 
+// Each section reads like the disciplines above: a small heading, then one serif line per entry with its year
+// set small beside it, and the work shown (if any) quietly underneath.
 function CvList({ title, entries }: { title: string; entries: Entry[] }) {
   const t = useT();
   return <section className="about-cv-block" aria-label={title}>
     <h2>{title}</h2>
-    <ol>{entries.map(entry => <li key={entry.date + entry.en}>
-      <span className="about-cv-date">{entry.date}</span>
-      <span className="about-cv-text">{t(entry.ko, entry.en)}{entry.work && <em>{t(...entry.work)}</em>}</span>
-    </li>)}</ol>
+    <ul>{entries.map(entry => <li key={entry.date + entry.en}>
+      <span>{t(entry.ko, entry.en)} <sup>{entry.date.slice(0, 4)}</sup></span>
+      {entry.work && <small>{t(...entry.work)}</small>}
+    </li>)}</ul>
   </section>;
 }
 
 export default function About() {
   const [contactOpen, setContactOpen] = useState(false);
   const location = useLocation();
-  const t = useT();
   useEffect(() => {
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [location.hash]);
 
-  const contact = <>
-    <a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a>
-    <a href="tel:+821023809280">010-2380-9280</a>
-    <a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram @now_y_es ↗︎</a>
-  </>;
-
   return <SiteShell active="about">
     <main className="about-page">
       <section className="about-opening">
         <h1>Exploring the space between<br />objects, people and the<br />stories that connect them.</h1>
-        <p>Lee Jae Woong — Design Engineer</p>
+        <p>Lee Jae Woong — Industrial Designer</p>
       </section>
-
-      <section className="about-profile" aria-label="Profile">
-        <div className="about-profile-name">
-          <h2>Jaewoong Lee <span lang="ko">이재웅</span></h2>
-          <p>{t('홍익대학교 미술대학 산업디자인과 (2026 졸업)', 'Industrial Design, Hongik University (2026)')}</p>
-        </div>
-        <div className="about-profile-contact">{contact}</div>
-        <dl className="about-profile-skills">
-          <div><dt>Design</dt><dd>Product · Robotics · Wearable · Design Engineering · 3D · Image Making</dd></div>
-          <div><dt>AI</dt><dd>ComfyUI · Vibe Coding · Node Modeling</dd></div>
-          <div><dt>Tool</dt><dd>Rhino · Adobe Ps Ai Pr Ae · KeyShot · Blender · Arduino</dd></div>
-        </dl>
+      <section className="about-disciplines" aria-label="Design disciplines">
+        <div><h2>Product Design</h2><p>Objects<br />Robotics<br />Wearable Devices<br />Design Engineering</p></div>
+        <div><h2>Visual Exploration</h2><p>Image Making<br />3D Design<br />Speculative Design<br />Fashion &amp; Space</p></div>
       </section>
-
       <div className="about-cv">
-        <div className="about-cv-col">
-          <CvList title="Collaboration" entries={collaboration} />
-          <CvList title="Experience" entries={experience} />
-        </div>
-        <div className="about-cv-col">
-          <CvList title="Exhibition" entries={exhibition} />
-          <section className="about-cv-block" aria-label="Press">
-            <h2>Selected Press</h2>
-            <ol><li><span className="about-cv-date">2025.12</span><span className="about-cv-text">
-              <a href="https://www.dezeen.com/2025/12/15/wearable-device-for-sensory-problems-among-projects-from-hongik-university/" target="_blank" rel="noopener noreferrer">Dezeen ↗︎</a><em>LUNARIS</em>
-            </span></li></ol>
-          </section>
-        </div>
+        <CvList title="Collaboration" entries={collaboration} />
+        <CvList title="Exhibition" entries={exhibition} />
+        <CvList title="Experience" entries={experience} />
       </div>
-
       <section id="contact" className="about-contact-section">
-        <h2>Contact</h2>
-        <div className="about-contact">{contact}<button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button></div>
+        <div className="about-press"><h2>Selected Press</h2><a href="https://www.dezeen.com/2025/12/15/wearable-device-for-sensory-problems-among-projects-from-hongik-university/" target="_blank" rel="noopener noreferrer">Dezeen <sup>2025</sup></a><p>LUNARIS</p></div>
+        <div className="about-contact"><h2>Contact</h2><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="tel:+821023809280">010-2380-9280</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button></div>
       </section>
       <footer className="about-bottom"><Link to="/">LJ .W</Link><span>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>
     </main>
