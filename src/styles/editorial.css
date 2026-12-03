@@ -650,6 +650,9 @@
   /* left-aligned where the brand used to start: the first word lines up with the page's 16px gutter */
   .editorial-nav-center, .editorial-nav-center:has(.is-exposed) { justify-content:flex-start; padding-left:6px; }
   .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { position:static; gap:2px; }
+  /* the four pages spread across the header, from the left gutter to just before KR / EN */
+  .editorial-nav-center, .editorial-nav-center:has(.is-exposed) { width:calc(100% - 64px); }
+  .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { flex:1; justify-content:space-between; }
   .editorial-nav nav:has(.is-exposed) .editorial-tab { overflow:visible; min-height:36px; }
   .editorial-nav nav:has(.is-exposed) .editorial-tab-label { padding:6px 10px 5px; border-radius:999px; font-size:13px; letter-spacing:.01em; }
   .editorial-tab.is-exposed .editorial-tab-label { opacity:.5; }
