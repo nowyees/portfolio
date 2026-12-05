@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import SiteShell from './SiteShell';
 import ContactDialog from './ContactDialog';
@@ -40,16 +40,55 @@ const exhibition: Entry[] = [
   { date: '2024.01', ko: '홍익대학교 시오리 전시 “Unknown”', en: 'Siori, Hongik — “Unknown”', work: ['개인작 ‘욕망과 탐욕’', 'Solo work ‘Desire and Greed’'] },
 ];
 
-// Each section: its name in the left column, then one row per entry — year, what it was, and the work shown (if any)
-// in grey beneath. Left-aligned sans so Korean and English sit equally well.
-function CvList({ title, entries }: { title: string; entries: Entry[] }) {
+// px per entry in the wheel (64 on phones, set in CSS)
+const rowHeight = (list: HTMLElement) => (list.firstElementChild as HTMLElement | null)?.offsetHeight || 72;
+
+// Each section is a large circle with its name in the middle and the entries as a wheel beneath it: scroll (or swipe,
+// or use the arrow keys) and the entry at the centre comes forward on a white band, its neighbours fading away above
+// and below. The arrow on the circle's edge steps to the next entry.
+function CvWheel({ title, entries }: { title: string; entries: Entry[] }) {
   const t = useT();
-  return <section className="about-cv-block" aria-label={title}>
-    <h2>{title}</h2>
-    <ul>{entries.map(entry => <li key={entry.date + entry.en}>
-      <span className="about-cv-year">{entry.date.slice(0, 4)}</span>
-      <span className="about-cv-text">{t(entry.ko, entry.en)}{entry.work && <small>{t(...entry.work)}</small>}</span>
-    </li>)}</ul>
+  const listRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const list = listRef.current!;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const offset = list.scrollTop / rowHeight(list);
+      Array.from(list.children).forEach((row, i) => {
+        const d = Math.min(Math.abs(i - offset), 2);
+        const el = row as HTMLElement;
+        el.style.opacity = String(1 - d * .38);
+        el.style.transform = 'scale(' + (1 - d * .1) + ')';
+      });
+      setActive(Math.max(0, Math.min(entries.length - 1, Math.round(offset))));
+    };
+    const request = () => { if (!frame) frame = requestAnimationFrame(paint); };
+    paint();
+    list.addEventListener('scroll', request, { passive: true });
+    return () => { cancelAnimationFrame(frame); list.removeEventListener('scroll', request); };
+  }, [entries.length]);
+  const go = (i: number) => listRef.current?.scrollTo({ top: i * rowHeight(listRef.current),
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  return <section className="about-wheel" aria-label={title}>
+    <div className="about-wheel-circle">
+      <h2>{title.toLowerCase()}</h2>
+      <div className="about-wheel-window">
+        <div className="about-wheel-band" aria-hidden="true" />
+        <div className="about-wheel-list" ref={listRef} tabIndex={0} role="list" aria-label={title + ' — scroll to browse'}>
+          {entries.map((entry, i) => <div role="listitem" key={entry.date + entry.en} className={'about-wheel-row' + (i === active ? ' is-active' : '')}
+            onClick={() => go(i)}>
+            <span className="about-cv-year">{entry.date.slice(0, 4)}</span>
+            <span className="about-cv-text">{t(entry.ko, entry.en)}{entry.work && <small>{t(...entry.work)}</small>}</span>
+          </div>)}
+        </div>
+      </div>
+      <button type="button" className="about-wheel-next" aria-label={'Next ' + title + ' entry'}
+        onClick={() => go(active + 1 < entries.length ? active + 1 : 0)}>
+        <span className="about-arrow"><i /><svg viewBox="0 0 16 24"><path d="M3.5 1.2C5.6 6.8 9 10.5 14.6 12C9 13.5 5.6 17.2 3.5 22.8" /></svg></span>
+      </button>
+    </div>
   </section>;
 }
 
@@ -73,9 +112,9 @@ export default function About() {
         <div id="contact" className="about-opening-contact"><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="tel:+821023809280">010-2380-9280</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a></div>
       </section>
       <div className="about-cv">
-        <CvList title="Collaboration" entries={collaboration} />
-        <CvList title="Exhibition" entries={exhibition} />
-        <CvList title="Experience" entries={experience} />
+        <CvWheel title="Collaborate" entries={collaboration} />
+        <CvWheel title="Exhibit" entries={exhibition} />
+        <CvWheel title="Experience" entries={experience} />
       </div>
       <footer className="about-bottom"><Link to="/">LJ .W</Link><span className="about-bottom-name"><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>
     </main>
