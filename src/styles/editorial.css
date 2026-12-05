@@ -707,13 +707,13 @@
 
 /* About résumé as three dials in a ruled grid, like the Lab sheets: each column a cell with its name and a counter on
    top, the entries on a scroll wheel below whose centre entry is large and dark, its neighbours shrinking and fading. */
-.about-cv { --cv-line:rgba(17,17,17,.2); width:min(1320px, calc(100vw - 64px)); max-width:none; margin:clamp(120px, 22dvh, 240px) auto 0; padding:0;
+.about-cv { --cv-line:rgba(17,17,17,.2); width:min(1320px, calc(100vw - 64px)); max-width:none; margin:clamp(200px, 34dvh, 380px) auto 0; padding:0;
   display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-top:1px solid var(--cv-line); border-bottom:1px solid var(--cv-line); }
 .about-cv + * { margin-top:14dvh; }
 .about-wheel { min-width:0; }
 .about-wheel + .about-wheel { border-left:1px solid var(--cv-line); }
-.about-wheel-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:20px 20px 18px; border-bottom:1px solid var(--cv-line); }
-.about-wheel h2 { margin:0; text-align:left; font:700 clamp(22px,2vw,30px)/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.025em; }
+.about-wheel-head { display:flex; flex-direction:column; align-items:center; gap:10px; padding:26px 20px 22px; border-bottom:1px solid var(--cv-line); }
+.about-wheel h2 { margin:0; text-align:center; font:700 clamp(22px,2vw,30px)/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.025em; }
 .about-wheel-count { font:400 12px/1 var(--sans); color:#8a8a84; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .about-wheel-count i { font-style:normal; margin-left:4px; }
 .about-wheel-window { position:relative; height:216px; margin:12px 20px 20px; }
@@ -728,7 +728,7 @@
 @media (max-width:1000px) and (min-width:761px) { .about-cv { width:calc(100vw - 48px); } .about-wheel-head { padding:16px 14px; } .about-wheel-window { margin:10px 14px 16px; }
   .about-wheel-row { font-size:14px; grid-template-columns:40px minmax(0,1fr); gap:10px; } }
 @media (max-width:760px) {
-  .about-cv { width:calc(100vw - 32px); margin-top:96px; grid-template-columns:1fr; }
+  .about-cv { width:calc(100vw - 32px); margin-top:160px; grid-template-columns:1fr; }
   .about-wheel + .about-wheel { border-left:0; border-top:1px solid var(--cv-line); }
   .about-wheel-head { padding:16px 0 14px; }
   .about-wheel h2 { font-size:24px; }
@@ -737,3 +737,23 @@
   .about-wheel-row { height:64px; grid-template-columns:40px minmax(0,1fr); gap:12px; font-size:14px; }
   .about-wheel-row small { font-size:12px; }
 }
+
+/* the business card pair under the opening: two sides lying one over the other, leaning toward the pointer */
+.about-cards { --rx:0deg; --ry:0deg; position:relative; width:min(440px, calc(100vw - 96px)); aspect-ratio:9/5; margin:clamp(72px, 12dvh, 120px) auto 0; perspective:1200px; }
+.about-card { position:absolute; inset:0; background:#fff; border-radius:6px; overflow:hidden; cursor:pointer;
+  box-shadow:0 1px 0 rgba(17,17,17,.06), 0 18px 40px -18px rgba(17,17,17,.35), 0 0 0 1px rgba(17,17,17,.08);
+  transition:transform .7s cubic-bezier(.2,.7,.2,1), box-shadow .7s; will-change:transform; }
+.about-card img { display:block; width:100%; height:100%; user-select:none; -webkit-user-drag:none; }
+.about-card a { position:absolute; border-radius:4px; }
+.about-card a:focus-visible { outline:1px solid var(--ink); outline-offset:2px; }
+.about-card-front { z-index:2; transform:rotateX(var(--rx)) rotateY(var(--ry)) rotate(-4deg); }
+.about-card-back { z-index:1; transform:rotateX(var(--rx)) rotateY(var(--ry)) translate(9%, 10%) rotate(5deg); }
+.about-cards.is-flipped .about-card-front { z-index:1; transform:rotateX(var(--rx)) rotateY(var(--ry)) translate(-9%, -10%) rotate(-6deg); }
+.about-cards.is-flipped .about-card-back { z-index:2; transform:rotateX(var(--rx)) rotateY(var(--ry)) rotate(2deg); }
+.about-cards:not(.is-flipped) .about-card-back a { pointer-events:none; }
+.about-cards:hover .about-card { transition:transform .25s ease-out, box-shadow .7s; }
+.about-cards-flip { position:absolute; left:50%; top:calc(100% + 76px); transform:translateX(-50%); padding:0; border:0; background:none; color:#8a8a84;
+  font:400 12px/1 var(--sans); letter-spacing:.02em; cursor:pointer; }
+.about-cards-flip:hover { color:var(--ink); }
+@media (prefers-reduced-motion: reduce) { .about-card { transition:none; } }
+@media (max-width:760px) { .about-cards { width:calc(100vw - 120px); margin:56px auto 0 40px; } .about-cards-flip { top:calc(100% + 56px); } }

@@ -40,6 +40,40 @@ const exhibition: Entry[] = [
   { date: '2024.01', ko: '홍익대학교 시오리 전시 “Unknown”', en: 'Siori, Hongik — “Unknown”', work: ['개인작 ‘욕망과 탐욕’', 'Solo work ‘Desire and Greed’'] },
 ];
 
+// The two sides of the business card (from the Figma file), lying one over the other at a slight angle. They lean
+// toward the pointer, and a click (or Enter) brings the one underneath to the top. The contact side keeps live links
+// over its printed phone, email, Instagram and site.
+const CARD_LINKS: { href: string; label: string; box: React.CSSProperties }[] = [
+  { href: 'tel:+821023809280', label: 'Call 010-2380-9280', box: {left:'57.89%',top:'48.80%',width:'19.00%',height:'5.00%'} },
+  { href: 'mailto:ljwoong1104@gmail.com', label: 'Email ljwoong1104@gmail.com', box: {left:'42.11%',top:'54.80%',width:'23.33%',height:'5.00%'} },
+  { href: 'https://instagram.com/now_y_es', label: 'Instagram @now_y_es', box: {left:'65.89%',top:'54.80%',width:'11.00%',height:'5.00%'} },
+  { href: 'https://jaydne.xyz', label: 'jaydne.xyz', box: {left:'47.00%',top:'60.80%',width:'9.78%',height:'5.00%'} },
+];
+function BusinessCards() {
+  const [contactOnTop, setContactOnTop] = useState(false);
+  const stackRef = useRef<HTMLDivElement>(null);
+  const lean = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = stackRef.current!, r = el.getBoundingClientRect();
+    el.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 14).toFixed(2) + 'deg');
+    el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 18).toFixed(2) + 'deg');
+  };
+  const rest = () => { stackRef.current?.style.removeProperty('--rx'); stackRef.current?.style.removeProperty('--ry'); };
+  const swap = () => setContactOnTop(v => !v);
+  return <div id="contact" className={'about-cards' + (contactOnTop ? ' is-flipped' : '')} ref={stackRef}
+    onPointerMove={lean} onPointerLeave={rest}>
+    <div className="about-card about-card-back" onClick={contactOnTop ? undefined : swap}>
+      <img src="/about/card-back.png" alt="Jaewoong Lee — +82 010-2380-9280, ljwoong1104@gmail.com, @now_y_es, jaydne.xyz" draggable={false} />
+      {CARD_LINKS.map(l => <a key={l.href} href={l.href} aria-label={l.label} style={l.box} tabIndex={contactOnTop ? 0 : -1}
+        {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} />)}
+    </div>
+    <div className="about-card about-card-front" onClick={contactOnTop ? swap : undefined}>
+      <img src="/about/card-front.png" alt="Jaydne.L — Industrial designer" draggable={false} />
+    </div>
+    <button type="button" className="about-cards-flip" onClick={swap}>{contactOnTop ? '← Front' : 'Contact →'}</button>
+  </div>;
+}
+
 // px per entry in the wheel (64 on phones, set in CSS)
 const rowHeight = (list: HTMLElement) => (list.firstElementChild as HTMLElement | null)?.offsetHeight || 72;
 
@@ -73,7 +107,7 @@ function CvWheel({ title, entries }: { title: string; entries: Entry[] }) {
   return <section className="about-wheel" aria-label={title}>
     <header className="about-wheel-head">
       <h2>{title}</h2>
-      <span className="about-wheel-count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')} <i>↕</i></span>
+      <span className="about-wheel-count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')}</span>
     </header>
     <div className="about-wheel-window">
       <div className="about-wheel-list" ref={listRef} tabIndex={0} role="list" aria-label={title + ' — scroll to browse'}>
@@ -103,8 +137,7 @@ export default function About() {
           <span aria-hidden="true"><i className="about-pill" />objects, people and the</span>
           <span aria-hidden="true">stories that connect them<span className="about-arrow"><i /><svg viewBox="0 0 16 24"><path d="M3.5 1.2C5.6 6.8 9 10.5 14.6 12C9 13.5 5.6 17.2 3.5 22.8" /></svg></span></span>
         </h1>
-        <p>Lee Jae Woong — Industrial Designer</p>
-        <div id="contact" className="about-opening-contact"><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="tel:+821023809280">010-2380-9280</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a></div>
+        <BusinessCards />
       </section>
       <div className="about-cv">
         <CvWheel title="Collaborate" entries={collaboration} />
