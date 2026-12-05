@@ -705,32 +705,26 @@
 .about-pill { border-width:.075em; }
 @media (max-width:760px) { .about-opening h1 { font-size:clamp(22px, 6.8vw, 38px); } }
 
-/* About résumé as wheels: each section a large circle, its name in the middle, the entries on a scroll wheel whose
-   centre entry sits forward on a white band. */
-.about-cv { width:auto; max-width:none; display:flex; flex-direction:column; align-items:center; gap:40px; padding-bottom:14dvh; }
-.about-wheel { width:min(760px, calc(100vw - 32px)); }
-.about-wheel-circle { position:relative; aspect-ratio:1; border:1.5px solid var(--ink); border-radius:50%; background:none;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; }
-.about-wheel-circle h2 { position:absolute; bottom:calc(50% + 136px); margin:0; font:700 clamp(30px,5vw,64px)/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.03em; }
-.about-wheel-window { position:relative; width:min(560px, 86%); height:216px; }
+/* About résumé as three dials side by side: each column its name on top, left-aligned, the entries on a scroll wheel
+   whose centre entry is large and dark, its neighbours shrinking and fading. */
+.about-cv { width:min(1320px, calc(100vw - 64px)); max-width:none; margin:0 auto; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:48px; padding-bottom:14dvh; }
+.about-wheel { min-width:0; }
+.about-wheel h2 { margin:0 0 6px; text-align:left; font:700 clamp(30px,3.4vw,56px)/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.03em; }
+.about-wheel-window { position:relative; height:216px; }
 .about-wheel-list { position:relative; height:100%; overflow-y:auto; scroll-snap-type:y mandatory; padding:72px 0; box-sizing:border-box; scrollbar-width:none;
   -webkit-mask:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask:linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .about-wheel-list::-webkit-scrollbar { display:none; }
 .about-wheel-list:focus-visible { outline:1px solid var(--ink); outline-offset:4px; }
-.about-wheel-row { height:72px; scroll-snap-align:center; display:grid; grid-template-columns:64px minmax(0,1fr); gap:22px; align-items:center; padding:0 6%;
-  font:400 17px/1.35 var(--sans); letter-spacing:-.01em; cursor:pointer; transform-origin:6% center; white-space:nowrap; }
+.about-wheel-row { height:72px; scroll-snap-align:center; display:grid; grid-template-columns:48px minmax(0,1fr); gap:14px; align-items:center;
+  font:400 16px/1.35 var(--sans); letter-spacing:-.01em; cursor:pointer; transform-origin:left center; white-space:nowrap; }
 .about-wheel-row .about-cv-text { overflow:hidden; text-overflow:ellipsis; }
-.about-wheel-row small { display:block; font:400 14px/1.35 var(--sans); color:#8a8a84; overflow:hidden; text-overflow:ellipsis; }
-.about-wheel-next { position:absolute; left:-1px; top:50%; width:12%; height:44px; display:flex; align-items:center; padding:0; border:0; background:none; color:var(--ink); transform:translateY(-50%); cursor:pointer; }
-.about-wheel-next .about-arrow { flex:1; width:auto; margin:0; font-size:clamp(30px,5vw,60px); }
-.about-wheel-next:hover .about-arrow { transform:translateX(4px); transition:transform .2s; }
+.about-wheel-row small { display:block; font:400 13px/1.35 var(--sans); color:#8a8a84; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:1000px) and (min-width:761px) { .about-cv { gap:28px; width:calc(100vw - 48px); } .about-wheel-row { font-size:14px; grid-template-columns:40px minmax(0,1fr); gap:10px; } }
 @media (max-width:760px) {
-  .about-cv { gap:24px; }
-  .about-wheel-circle h2 { bottom:calc(50% + 114px); }
-  .about-wheel-window { width:82%; height:192px; }
+  .about-cv { width:calc(100vw - 32px); grid-template-columns:1fr; gap:40px; }
+  .about-wheel h2 { margin-bottom:4px; font-size:clamp(28px,9vw,40px); }
+  .about-wheel-window { height:192px; }
   .about-wheel-list { padding:64px 0; }
-  .about-wheel-row { height:64px; }
-  .about-wheel-row { grid-template-columns:40px minmax(0,1fr); gap:12px; padding:0 4%; font-size:13.5px; }
+  .about-wheel-row { height:64px; grid-template-columns:40px minmax(0,1fr); gap:12px; font-size:14px; }
   .about-wheel-row small { font-size:12px; }
-  .about-wheel-next { width:7%; }
 }
