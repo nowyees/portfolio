@@ -76,45 +76,99 @@ function BusinessCards() {
   </div>;
 }
 
-// px per entry in the wheel (64 on phones, set in CSS)
-const rowHeight = (list: HTMLElement) => (list.firstElementChild as HTMLElement | null)?.offsetHeight || 72;
-
-// Each section is a column: its name on top, the entries as a wheel beneath it. Scroll (or swipe, or use the arrow
-// keys) and the entry at the centre comes forward, its neighbours shrinking and fading above and below.
-function CvWheel({ title, entries }: { title: string; entries: Entry[] }) {
+// Each section is a dial, after a rotary picker: an arc on the left with a dot per entry and the entries' numbers set
+// around it, turned to follow the curve. The entry at the arc's midpoint comes forward as a large number with its
+// title and details beside it. Turn it with the wheel / trackpad, a drag on the arc, the arrow keys, or a click on a
+// number. Once the dial reaches either end, the wheel scrolls the page again.
+function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
   const t = useT();
-  const listRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const arcRef = useRef<SVGCircleElement>(null);
+  const numRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const target = useRef(0);
   const [active, setActive] = useState(0);
+  const last = entries.length - 1;
+  const go = (i: number) => { target.current = Math.max(0, Math.min(last, i)); };
+
   useEffect(() => {
-    const list = listRef.current!;
-    let frame = 0;
+    const stage = stageRef.current!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let offset = 0, frame = 0, shown = 0;
     const paint = () => {
-      frame = 0;
-      const offset = list.scrollTop / rowHeight(list);
-      Array.from(list.children).forEach((row, i) => {
-        const d = Math.min(Math.abs(i - offset), 2);
-        const el = row as HTMLElement;
-        el.style.opacity = String(1 - d * .38);
-        el.style.transform = 'scale(' + (1 - d * .16) + ')';
+      const w = stage.clientWidth, h = stage.clientHeight, small = w < 700;
+      const R = small ? 230 : 420, arcX = small ? 76 : 260, gap = small ? 26 : 44, step = (small ? 27 : 15) * Math.PI / 180;
+      const base = small ? 26 : 38, big = small ? 2.6 : 2.7;
+      const cx = arcX - R, cy = h / 2;
+      stage.style.setProperty('--detail-x', (arcX + gap + base * big * 1.2 + (small ? 0 : 36)) + 'px');
+      stage.style.setProperty('--num-size', base + 'px');
+      const arc = arcRef.current!;
+      arc.setAttribute('cx', String(cx)); arc.setAttribute('cy', String(cy)); arc.setAttribute('r', String(R));
+      entries.forEach((_, i) => {
+        const d = i - offset, a = d * step, ad = Math.abs(d);
+        const num = numRefs.current[i], dot = dotRefs.current[i];
+        if (!num || !dot) return;
+        const k = Math.max(0, 1 - ad);
+        const scale = 1 + (big - 1) * k;
+        const x = cx + (R + gap) * Math.cos(a), y = cy + (R + gap) * Math.sin(a);
+        num.style.transform = `translate(${x}px, ${y}px) rotate(${a}rad) translateY(-50%) scale(${scale})`;
+        num.style.color = k > .5 ? '#111' : '#cfcfcb';
+        num.style.opacity = String(ad > 3.4 ? 0 : ad > 2.6 ? 1 - (ad - 2.6) / .8 : 1);
+        num.style.visibility = ad > 3.6 ? 'hidden' : 'visible';
+        dot.style.transform = `translate(${cx + R * Math.cos(a)}px, ${cy + R * Math.sin(a)}px) translate(-50%, -50%) scale(${1 + k * .6})`;
+        dot.style.opacity = String(ad > 3.4 ? 0 : .35 + .65 * k);
       });
-      setActive(Math.max(0, Math.min(entries.length - 1, Math.round(offset))));
     };
-    const request = () => { if (!frame) frame = requestAnimationFrame(paint); };
-    paint();
-    list.addEventListener('scroll', request, { passive: true });
-    return () => { cancelAnimationFrame(frame); list.removeEventListener('scroll', request); };
-  }, [entries.length]);
-  const go = (i: number) => listRef.current?.scrollTo({ top: i * rowHeight(listRef.current),
-    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  return <section className="about-wheel" aria-label={title}>
+    const tick = () => {
+      const diff = target.current - offset;
+      offset = reduced || Math.abs(diff) < .002 ? target.current : offset + diff * .14;
+      const nearest = Math.round(offset);
+      if (nearest !== shown) { shown = nearest; setActive(nearest); }
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+
+    // wheel / trackpad: step one entry per notch; past either end let the page scroll on
+    let acc = 0, lockUntil = 0;
+    const wheel = (e: WheelEvent) => {
+      const dir = Math.sign(e.deltaY);
+      const next = target.current + dir;
+      if (!dir || next < 0 || next > last) { acc = 0; return; }
+      e.preventDefault();
+      if (performance.now() < lockUntil) return;
+      acc += e.deltaY;
+      if (Math.abs(acc) >= 40) { target.current = next; acc = 0; lockUntil = performance.now() + 260; }
+    };
+    stage.addEventListener('wheel', wheel, { passive: false });
+    return () => { cancelAnimationFrame(frame); stage.removeEventListener('wheel', wheel); };
+  }, [entries, last]);
+
+  // a vertical drag on the arc turns it, one entry per ~44px
+  const drag = useRef<{ y: number; id: number } | null>(null);
+  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, id: e.pointerId }; };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current; if (!d || d.id !== e.pointerId) return;
+    const dy = e.clientY - d.y;
+    if (Math.abs(dy) > 44) { go(target.current - Math.sign(dy)); d.y = e.clientY; }
+  };
+  const onUp = () => { drag.current = null; };
+
+  const entry = entries[active];
+  return <section className="about-dial" aria-label={title}>
     <h2>{title}</h2>
-    <div className="about-wheel-window">
-      <div className="about-wheel-list" ref={listRef} tabIndex={0} role="list" aria-label={title + ' — scroll to browse'}>
-        {entries.map((entry, i) => <div role="listitem" key={entry.date + entry.en} className={'about-wheel-row' + (i === active ? ' is-active' : '')}
-          onClick={() => go(i)}>
-          <span className="about-cv-year">{entry.date.slice(0, 4)}</span>
-          <span className="about-cv-text">{t(entry.ko, entry.en)}{entry.work && <small>{t(...entry.work)}</small>}</span>
-        </div>)}
+    <div className="about-dial-stage" ref={stageRef} tabIndex={0} aria-label={title + ' — use the arrow keys to turn'}
+      onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(target.current + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(target.current - 1); } }}>
+      <svg className="about-dial-arc" aria-hidden="true"><circle ref={arcRef} /></svg>
+      <div className="about-dial-grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+      {entries.map((e, i) => <span key={'d' + i} className="about-dial-dot" ref={el => { dotRefs.current[i] = el; }} />)}
+      {entries.map((e, i) => <button type="button" key={'n' + i} className={'about-dial-num' + (i === active ? ' is-active' : '')}
+        ref={el => { numRefs.current[i] = el; }} onClick={() => go(i)} tabIndex={-1}
+        aria-label={e.date.slice(0, 4) + ' ' + t(e.ko, e.en)}>{String(i + 1).padStart(2, '0')}</button>)}
+      <div className="about-dial-detail" aria-live="polite" key={active}>
+        <strong>{t(entry.ko, entry.en)}</strong>
+        <span>{entry.date.slice(0, 4)}{entry.work ? ' — ' + t(...entry.work) : ''}</span>
       </div>
     </div>
   </section>;
@@ -135,9 +189,9 @@ export default function About() {
         <BusinessCards />
       </section>
       <div className="about-cv">
-        <CvWheel title="Collaborate" entries={collaboration} />
-        <CvWheel title="Exhibition" entries={exhibition} />
-        <CvWheel title="Experience" entries={experience} />
+        <CvDial title="Collaborate" entries={collaboration} />
+        <CvDial title="Exhibition" entries={exhibition} />
+        <CvDial title="Experience" entries={experience} />
       </div>
       <footer className="about-bottom"><Link to="/">LJ .W</Link><span className="about-bottom-name"><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>
     </main>
