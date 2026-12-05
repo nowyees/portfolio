@@ -1,7 +1,181 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import SiteShell from './SiteShell';
 import ContactDialog from './ContactDialog';
+import { useT } from '../../lib/i18n';
+import '@fontsource-variable/outfit';
+
+// The résumé (2026.11): each entry is [date, Korean, English], with an optional work shown beneath it.
+type Entry = { date: string; ko: string; en: string; work?: [string, string] };
+const collaboration: Entry[] = [
+  { date: '2026', ko: 'Hyundai — 미래 홈 로보틱스', en: 'Hyundai — Future Home Robotics' },
+  { date: '2026', ko: '롯데 — 2026 디자인 전략회의 로봇', en: 'Lotte — Robot for the 2026 Lotte Design Strategy Meeting' },
+  { date: '2026', ko: '청와대 — ‘CHANGE’', en: 'Cheong Wa Dae — ‘CHANGE’' },
+  { date: '2025', ko: 'Hyundai — AI for Design UX', en: 'Hyundai — AI for Design UX' },
+  { date: '2025', ko: 'LG전자 — 미래 홈스크린', en: 'LG Electronics — Future Home Screen' },
+  { date: '2024', ko: 'NAVER × Apple — Vision Pro 앱', en: 'NAVER × Apple — Vision Pro app' },
+  { date: '2024', ko: '수원 소방청 — 폐소방복 리사이클링', en: 'Suwon Fire Department — Recycling retired turnout gear' },
+  { date: '2024', ko: 'Volkswagen — 미래 전기차 충전소', en: 'Volkswagen — Future EV charging station' },
+];
+const experience: Entry[] = [
+  { date: '2026.10', ko: 'Hyundai ZER01NE 이그나이트', en: 'Hyundai ZER01NE Ignite' },
+  { date: '2026.08', ko: '롯데 ‘Creative Board’ AI 컨퍼런스 강의요원', en: 'Lotte ‘Creative Board’ AI conference — teaching staff' },
+  { date: '2025.06', ko: 'Spheri; Philips 공기청정기', en: 'Spheri; Philips air purifier project' },
+  { date: '2025.03', ko: '산업디자인과 졸업전시 굿즈 프로젝트 팀장', en: 'Team lead, graduation show goods (Industrial Design)' },
+  { date: '2024.09', ko: 'IDEEA NEXT PACE Winner', en: 'IDEEA NEXT PACE — Winner' },
+  { date: '2024.09', ko: 'iid Lab 학부 연구생', en: 'Undergraduate researcher, iid Lab' },
+  { date: '2024.08', ko: '시오리; 홍익대학교 전시 소모임 회장', en: 'President, Siori; Hongik exhibition society' },
+];
+const exhibition: Entry[] = [
+  { date: '2026.10', ko: 'Hyundai “Project Ignite”', en: 'Hyundai “Project Ignite”', work: ['Miro', 'Miro'] },
+  { date: '2026.10', ko: 'DDP “Seoul Design Festival 2026”', en: 'DDP “Seoul Design Festival 2026”', work: ['Miro', 'Miro'] },
+  { date: '2026.09', ko: 'Lotte “2026 롯데 디자인 전략회의”', en: 'Lotte “2026 Design Strategy Meeting”', work: ['롯데월드 파트 “LOTTY & LORRY BOT”', 'Lotte World — “LOTTY & LORRY BOT”'] },
+  { date: '2025.12', ko: 'DDP “Young Design Festival”', en: 'DDP “Young Design Festival”', work: ['LUNARIS', 'LUNARIS'] },
+  { date: '2025.11', ko: 'COEX “Seoul Design Festival 2025”', en: 'COEX “Seoul Design Festival 2025”', work: ['E1001 — LUNARIS', 'E1001 — LUNARIS'] },
+  { date: '2025.07', ko: '제11회 광주디자인비엔날레 특별전', en: '11th Gwangju Design Biennale — Special Exhibition', work: ['우리 하늘만큼 땅만큼', 'As Much as the Sky and the Earth'] },
+  { date: '2024.11', ko: '오사카 홍익대학교 한일 교류전', en: 'Hongik Korea–Japan Exchange Exhibition, Osaka', work: ['Identity Camouflager', 'Identity Camouflager'] },
+  { date: '2024.10', ko: 'DDP Seoul Design 2024 “Whispers of Tomorrow”', en: 'DDP Seoul Design 2024 “Whispers of Tomorrow”', work: ['Identity Camouflager', 'Identity Camouflager'] },
+  { date: '2024.09', ko: '홍익대학교 산업디자인과 소모임 DSI 여름전시', en: 'DSI Summer Exhibition, Hongik Industrial Design', work: ['“Trace Cluster” — Doya', '“Trace Cluster” — Doya'] },
+  { date: '2024.09', ko: '홍익대학교 시오리 전시 “Undisplayable”', en: 'Siori, Hongik — “Undisplayable”', work: ['개인작 ‘나는 누구인가’', 'Solo work ‘Who Am I’'] },
+  { date: '2024.07', ko: 'BKID 홍익대학교 전시 “7 Whispers of Tomorrow”', en: 'BKID, Hongik — “7 Whispers of Tomorrow”', work: ['Identity Camouflager', 'Identity Camouflager'] },
+  { date: '2024.01', ko: '홍익대학교 시오리 전시 “Unknown”', en: 'Siori, Hongik — “Unknown”', work: ['개인작 ‘욕망과 탐욕’', 'Solo work ‘Desire and Greed’'] },
+];
+
+// The business card (from the Figma file) as one large card that leans toward the pointer and turns over on a click
+// (or Enter / Space): the name on the front, the contact details on the back, where the printed phone, email,
+// Instagram and site are live links.
+const CARD_LINKS: { href: string; label: string; box: React.CSSProperties }[] = [
+  { href: 'tel:+821023809280', label: 'Call 010-2380-9280', box: {left:'57.89%',top:'48.80%',width:'19.00%',height:'5.00%'} },
+  { href: 'mailto:ljwoong1104@gmail.com', label: 'Email ljwoong1104@gmail.com', box: {left:'42.11%',top:'54.80%',width:'23.33%',height:'5.00%'} },
+  { href: 'https://instagram.com/now_y_es', label: 'Instagram @now_y_es', box: {left:'65.89%',top:'54.80%',width:'11.00%',height:'5.00%'} },
+  { href: 'https://jaydne.xyz', label: 'jaydne.xyz', box: {left:'47.00%',top:'60.80%',width:'9.78%',height:'5.00%'} },
+];
+function BusinessCards() {
+  const [turned, setTurned] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const lean = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse') return;
+    const el = cardRef.current!, r = el.getBoundingClientRect();
+    el.style.setProperty('--rx', ((.5 - (e.clientY - r.top) / r.height) * 10).toFixed(2) + 'deg');
+    el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 14).toFixed(2) + 'deg');
+  };
+  const rest = () => { cardRef.current?.style.removeProperty('--rx'); cardRef.current?.style.removeProperty('--ry'); };
+  const turn = (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('a')) setTurned(v => !v); };
+  return <div id="contact" className={'about-card' + (turned ? ' is-turned' : '')} ref={cardRef} role="button" tabIndex={0}
+    aria-label={turned ? 'Business card, contact side. Activate to turn to the front.' : 'Business card. Activate to turn over for contact details.'}
+    aria-pressed={turned} onPointerMove={lean} onPointerLeave={rest} onClick={turn}
+    onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setTurned(v => !v); } }}>
+    <div className="about-card-tilt"><div className="about-card-inner">
+      <div className="about-card-face about-card-front"><img src="/about/card-front.png" alt="Jaydne.L — Industrial designer" draggable={false} /></div>
+      <div className="about-card-face about-card-back">
+        <img src="/about/card-back.png" alt="Jaewoong Lee — +82 010-2380-9280, ljwoong1104@gmail.com, @now_y_es, jaydne.xyz" draggable={false} />
+        {CARD_LINKS.map(l => <a key={l.href} href={l.href} aria-label={l.label} style={l.box} tabIndex={turned ? 0 : -1}
+          {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} />)}
+      </div>
+    </div></div>
+  </div>;
+}
+
+// Each section is a dial, after a rotary picker: an arc on the left with a dot per entry and the entries' numbers set
+// around it, turned to follow the curve. The entry at the arc's midpoint comes forward as a large number with its
+// title and details beside it. Turn it with the wheel / trackpad, a drag on the arc, the arrow keys, or a click on a
+// number. Once the dial reaches either end, the wheel scrolls the page again.
+function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
+  const t = useT();
+  const stageRef = useRef<HTMLDivElement>(null);
+  const arcRef = useRef<SVGCircleElement>(null);
+  const numRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const target = useRef(0);
+  const [active, setActive] = useState(0);
+  const last = entries.length - 1;
+  const go = (i: number) => { target.current = Math.max(0, Math.min(last, i)); };
+
+  useEffect(() => {
+    const stage = stageRef.current!;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let offset = 0, frame = 0, shown = 0;
+    const paint = () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      const R = w * .55, arcX = w * .44, gap = w * .045, step = 34 * Math.PI / 180;
+      const base = Math.max(16, Math.min(22, w * .05)), big = 2.3;
+      const cx = arcX - R, cy = h * .45;
+      stage.style.setProperty('--detail-x', (arcX + gap) + 'px');
+      stage.style.setProperty('--title-y', cy + 'px');
+      stage.style.setProperty('--title-w', (arcX - 24) + 'px');
+      stage.style.setProperty('--detail-y', (cy + base * big * .62) + 'px');
+      stage.style.setProperty('--num-size', base + 'px');
+      const arc = arcRef.current!;
+      arc.setAttribute('cx', String(cx)); arc.setAttribute('cy', String(cy)); arc.setAttribute('r', String(R));
+      entries.forEach((_, i) => {
+        const d = i - offset, a = d * step, ad = Math.abs(d);
+        const num = numRefs.current[i], dot = dotRefs.current[i];
+        if (!num || !dot) return;
+        const k = Math.max(0, 1 - ad);
+        const scale = 1 + (big - 1) * k;
+        const x = cx + (R + gap) * Math.cos(a), y = cy + (R + gap) * Math.sin(a);
+        num.style.transform = `translate(${x}px, ${y}px) rotate(${a}rad) translateY(-50%) scale(${scale})`;
+        num.style.color = k > .5 ? '#111' : '#cfcfcb';
+        num.style.opacity = String(ad > 3.4 ? 0 : ad > 2.6 ? 1 - (ad - 2.6) / .8 : 1);
+        num.style.visibility = ad > 3.6 ? 'hidden' : 'visible';
+        dot.style.transform = `translate(${cx + R * Math.cos(a)}px, ${cy + R * Math.sin(a)}px) translate(-50%, -50%) scale(${1 + k * .6})`;
+        dot.style.opacity = String(ad > 3.4 ? 0 : .35 + .65 * k);
+      });
+    };
+    const tick = () => {
+      const diff = target.current - offset;
+      offset = reduced || Math.abs(diff) < .002 ? target.current : offset + diff * .14;
+      const nearest = Math.round(offset);
+      if (nearest !== shown) { shown = nearest; setActive(nearest); }
+      paint();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+
+    // wheel / trackpad: step one entry per notch; past either end let the page scroll on
+    let acc = 0, lockUntil = 0;
+    const wheel = (e: WheelEvent) => {
+      const dir = Math.sign(e.deltaY);
+      const next = target.current + dir;
+      if (!dir || next < 0 || next > last) { acc = 0; return; }
+      e.preventDefault();
+      if (performance.now() < lockUntil) return;
+      acc += e.deltaY;
+      if (Math.abs(acc) >= 40) { target.current = next; acc = 0; lockUntil = performance.now() + 260; }
+    };
+    stage.addEventListener('wheel', wheel, { passive: false });
+    return () => { cancelAnimationFrame(frame); stage.removeEventListener('wheel', wheel); };
+  }, [entries, last]);
+
+  // a vertical drag on the arc turns it, one entry per ~44px
+  const drag = useRef<{ y: number; id: number } | null>(null);
+  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, id: e.pointerId }; };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current; if (!d || d.id !== e.pointerId) return;
+    const dy = e.clientY - d.y;
+    if (Math.abs(dy) > 44) { go(target.current - Math.sign(dy)); d.y = e.clientY; }
+  };
+  const onUp = () => { drag.current = null; };
+
+  const entry = entries[active];
+  return <section className="about-dial" aria-label={title}>
+    <div className="about-dial-stage" ref={stageRef} tabIndex={0} aria-label={title + ' — use the arrow keys to turn'}
+      onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(target.current + 1); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(target.current - 1); } }}>
+      <h2>{title}</h2>
+      <svg className="about-dial-arc" aria-hidden="true"><circle ref={arcRef} /></svg>
+      <div className="about-dial-grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+      {entries.map((e, i) => <span key={'d' + i} className="about-dial-dot" ref={el => { dotRefs.current[i] = el; }} />)}
+      {entries.map((e, i) => <button type="button" key={'n' + i} className={'about-dial-num' + (i === active ? ' is-active' : '')}
+        ref={el => { numRefs.current[i] = el; }} onClick={() => go(i)} tabIndex={-1}
+        aria-label={e.date.slice(0, 4) + ' ' + t(e.ko, e.en)}>{String(i + 1).padStart(2, '0')}</button>)}
+      <div className="about-dial-detail" aria-live="polite" key={active}>
+        <strong>{t(entry.ko, entry.en)}</strong>
+        <span>{entry.date.slice(0, 4)}{entry.work ? ' — ' + t(...entry.work) : ''}</span>
+      </div>
+    </div>
+  </section>;
+}
 
 export default function About() {
   const [contactOpen, setContactOpen] = useState(false);
@@ -14,20 +188,16 @@ export default function About() {
   return <SiteShell active="about">
     <main className="about-page">
       <section className="about-opening">
-        <h1>Exploring the space between<br />objects, people and the<br />stories that connect them.</h1>
-        <p>Lee Jae Woong — Design Engineer</p>
+        <h1 className="sr-only">Lee Jae Woong — Industrial Designer</h1>
+        <BusinessCards />
       </section>
-      <section className="about-disciplines" aria-label="Design disciplines">
-        <div><h2>Product Design</h2><p>Objects<br />Robotics<br />Wearable Devices<br />Design Engineering</p></div>
-        <div><h2>Visual Exploration</h2><p>Image Making<br />3D Design<br />Speculative Design<br />Fashion &amp; Space</p></div>
-      </section>
-      <section id="contact" className="about-contact-section">
-        <div className="about-press"><h2>Selected Press</h2><a href="https://www.dezeen.com/2025/12/15/wearable-device-for-sensory-problems-among-projects-from-hongik-university/" target="_blank" rel="noopener noreferrer">Dezeen <sup>2025</sup></a><p>LUNARIS</p></div>
-        <div className="about-contact"><h2>Contact</h2><a href="mailto:ljwoong1104@gmail.com">ljwoong1104@gmail.com</a><a href="https://instagram.com/now_y_es" target="_blank" rel="noopener noreferrer">Instagram ↗︎</a><a href="tel:010-2380-9280">010-2380-9280</a><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button></div>
-      </section>
-      <footer className="about-bottom"><Link to="/">LJ .W</Link><span>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>
+      <div className="about-cv">
+        <CvDial title="Collaborate" entries={collaboration} />
+        <CvDial title="Exhibition" entries={exhibition} />
+        <CvDial title="Experience" entries={experience} />
+      </div>
+      <footer className="about-bottom"><Link to="/">LJ .W</Link><span className="about-bottom-name"><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>
     </main>
     <ContactDialog open={contactOpen} onClose={() => setContactOpen(false)} dark={false} />
   </SiteShell>;
 }
-
