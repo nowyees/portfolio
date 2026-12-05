@@ -71,7 +71,10 @@ function CvWheel({ title, entries }: { title: string; entries: Entry[] }) {
   const go = (i: number) => listRef.current?.scrollTo({ top: i * rowHeight(listRef.current),
     behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return <section className="about-wheel" aria-label={title}>
-    <h2>{title.toLowerCase()}</h2>
+    <header className="about-wheel-head">
+      <h2>{title}</h2>
+      <span className="about-wheel-count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(entries.length).padStart(2, '0')} <i>↕</i></span>
+    </header>
     <div className="about-wheel-window">
       <div className="about-wheel-list" ref={listRef} tabIndex={0} role="list" aria-label={title + ' — scroll to browse'}>
         {entries.map((entry, i) => <div role="listitem" key={entry.date + entry.en} className={'about-wheel-row' + (i === active ? ' is-active' : '')}
@@ -105,7 +108,7 @@ export default function About() {
       </section>
       <div className="about-cv">
         <CvWheel title="Collaborate" entries={collaboration} />
-        <CvWheel title="Exhibit" entries={exhibition} />
+        <CvWheel title="Exhibition" entries={exhibition} />
         <CvWheel title="Experience" entries={experience} />
       </div>
       <footer className="about-bottom"><Link to="/">LJ .W</Link><span className="about-bottom-name"><button type="button" onClick={() => setContactOpen(true)}>Contact / Admin ↗︎</button>Lee Jae Woong</span><button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>Back to top ↑︎</button></footer>

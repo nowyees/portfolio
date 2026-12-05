@@ -705,12 +705,18 @@
 .about-pill { border-width:.075em; }
 @media (max-width:760px) { .about-opening h1 { font-size:clamp(22px, 6.8vw, 38px); } }
 
-/* About résumé as three dials side by side: each column its name on top, left-aligned, the entries on a scroll wheel
-   whose centre entry is large and dark, its neighbours shrinking and fading. */
-.about-cv { width:min(1320px, calc(100vw - 64px)); max-width:none; margin:0 auto; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:48px; padding-bottom:14dvh; }
+/* About résumé as three dials in a ruled grid, like the Lab sheets: each column a cell with its name and a counter on
+   top, the entries on a scroll wheel below whose centre entry is large and dark, its neighbours shrinking and fading. */
+.about-cv { --cv-line:rgba(17,17,17,.2); width:min(1320px, calc(100vw - 64px)); max-width:none; margin:clamp(120px, 22dvh, 240px) auto 0; padding:0;
+  display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); border-top:1px solid var(--cv-line); border-bottom:1px solid var(--cv-line); }
+.about-cv + * { margin-top:14dvh; }
 .about-wheel { min-width:0; }
-.about-wheel h2 { margin:0 0 6px; text-align:left; font:700 clamp(30px,3.4vw,56px)/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.03em; }
-.about-wheel-window { position:relative; height:216px; }
+.about-wheel + .about-wheel { border-left:1px solid var(--cv-line); }
+.about-wheel-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:20px 20px 18px; border-bottom:1px solid var(--cv-line); }
+.about-wheel h2 { margin:0; text-align:left; font:700 clamp(22px,2vw,30px)/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.025em; }
+.about-wheel-count { font:400 12px/1 var(--sans); color:#8a8a84; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.about-wheel-count i { font-style:normal; margin-left:4px; }
+.about-wheel-window { position:relative; height:216px; margin:12px 20px 20px; }
 .about-wheel-list { position:relative; height:100%; overflow-y:auto; scroll-snap-type:y mandatory; padding:72px 0; box-sizing:border-box; scrollbar-width:none;
   -webkit-mask:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask:linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .about-wheel-list::-webkit-scrollbar { display:none; }
@@ -719,11 +725,14 @@
   font:400 16px/1.35 var(--sans); letter-spacing:-.01em; cursor:pointer; transform-origin:left center; white-space:nowrap; }
 .about-wheel-row .about-cv-text { overflow:hidden; text-overflow:ellipsis; }
 .about-wheel-row small { display:block; font:400 13px/1.35 var(--sans); color:#8a8a84; overflow:hidden; text-overflow:ellipsis; }
-@media (max-width:1000px) and (min-width:761px) { .about-cv { gap:28px; width:calc(100vw - 48px); } .about-wheel-row { font-size:14px; grid-template-columns:40px minmax(0,1fr); gap:10px; } }
+@media (max-width:1000px) and (min-width:761px) { .about-cv { width:calc(100vw - 48px); } .about-wheel-head { padding:16px 14px; } .about-wheel-window { margin:10px 14px 16px; }
+  .about-wheel-row { font-size:14px; grid-template-columns:40px minmax(0,1fr); gap:10px; } }
 @media (max-width:760px) {
-  .about-cv { width:calc(100vw - 32px); grid-template-columns:1fr; gap:40px; }
-  .about-wheel h2 { margin-bottom:4px; font-size:clamp(28px,9vw,40px); }
-  .about-wheel-window { height:192px; }
+  .about-cv { width:calc(100vw - 32px); margin-top:96px; grid-template-columns:1fr; }
+  .about-wheel + .about-wheel { border-left:0; border-top:1px solid var(--cv-line); }
+  .about-wheel-head { padding:16px 0 14px; }
+  .about-wheel h2 { font-size:24px; }
+  .about-wheel-window { height:192px; margin:8px 0 14px; }
   .about-wheel-list { padding:64px 0; }
   .about-wheel-row { height:64px; grid-template-columns:40px minmax(0,1fr); gap:12px; font-size:14px; }
   .about-wheel-row small { font-size:12px; }
