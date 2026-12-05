@@ -60,7 +60,7 @@ function CvWheel({ title, entries }: { title: string; entries: Entry[] }) {
         const d = Math.min(Math.abs(i - offset), 2);
         const el = row as HTMLElement;
         el.style.opacity = String(1 - d * .38);
-        el.style.transform = 'scale(' + (1 - d * .1) + ')';
+        el.style.transform = 'scale(' + (1 - d * .16) + ')';
       });
       setActive(Math.max(0, Math.min(entries.length - 1, Math.round(offset))));
     };
@@ -75,7 +75,6 @@ function CvWheel({ title, entries }: { title: string; entries: Entry[] }) {
     <div className="about-wheel-circle">
       <h2>{title.toLowerCase()}</h2>
       <div className="about-wheel-window">
-        <div className="about-wheel-band" aria-hidden="true" />
         <div className="about-wheel-list" ref={listRef} tabIndex={0} role="list" aria-label={title + ' — scroll to browse'}>
           {entries.map((entry, i) => <div role="listitem" key={entry.date + entry.en} className={'about-wheel-row' + (i === active ? ' is-active' : '')}
             onClick={() => go(i)}>

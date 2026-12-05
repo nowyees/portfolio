@@ -709,17 +709,16 @@
    centre entry sits forward on a white band. */
 .about-cv { width:auto; max-width:none; display:flex; flex-direction:column; align-items:center; gap:40px; padding-bottom:14dvh; }
 .about-wheel { width:min(760px, calc(100vw - 32px)); }
-.about-wheel-circle { position:relative; aspect-ratio:1; border:1.5px solid var(--ink); border-radius:50%; background:#ececea;
+.about-wheel-circle { position:relative; aspect-ratio:1; border:1.5px solid var(--ink); border-radius:50%; background:none;
   display:flex; flex-direction:column; align-items:center; justify-content:center; }
 .about-wheel-circle h2 { position:absolute; bottom:calc(50% + 136px); margin:0; font:700 clamp(30px,5vw,64px)/1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.03em; }
-.about-wheel-window { position:relative; width:min(560px, 86%); height:216px; background:#f4f4f2; }
-.about-wheel-band { position:absolute; left:-6%; right:-6%; top:72px; height:72px; background:#fff; pointer-events:none; }
+.about-wheel-window { position:relative; width:min(560px, 86%); height:216px; }
 .about-wheel-list { position:relative; height:100%; overflow-y:auto; scroll-snap-type:y mandatory; padding:72px 0; box-sizing:border-box; scrollbar-width:none;
   -webkit-mask:linear-gradient(transparent, #000 22%, #000 78%, transparent); mask:linear-gradient(transparent, #000 22%, #000 78%, transparent); }
 .about-wheel-list::-webkit-scrollbar { display:none; }
 .about-wheel-list:focus-visible { outline:1px solid var(--ink); outline-offset:4px; }
 .about-wheel-row { height:72px; scroll-snap-align:center; display:grid; grid-template-columns:64px minmax(0,1fr); gap:22px; align-items:center; padding:0 6%;
-  font:400 17px/1.35 var(--sans); letter-spacing:-.01em; cursor:pointer; transform-origin:center; white-space:nowrap; }
+  font:400 17px/1.35 var(--sans); letter-spacing:-.01em; cursor:pointer; transform-origin:6% center; white-space:nowrap; }
 .about-wheel-row .about-cv-text { overflow:hidden; text-overflow:ellipsis; }
 .about-wheel-row small { display:block; font:400 14px/1.35 var(--sans); color:#8a8a84; overflow:hidden; text-overflow:ellipsis; }
 .about-wheel-next { position:absolute; left:-1px; top:50%; width:12%; height:44px; display:flex; align-items:center; padding:0; border:0; background:none; color:var(--ink); transform:translateY(-50%); cursor:pointer; }
@@ -729,7 +728,6 @@
   .about-cv { gap:24px; }
   .about-wheel-circle h2 { bottom:calc(50% + 114px); }
   .about-wheel-window { width:82%; height:192px; }
-  .about-wheel-band { top:64px; height:64px; left:-5%; right:-5%; }
   .about-wheel-list { padding:64px 0; }
   .about-wheel-row { height:64px; }
   .about-wheel-row { grid-template-columns:40px minmax(0,1fr); gap:12px; padding:0 4%; font-size:13.5px; }
