@@ -96,11 +96,14 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let offset = 0, frame = 0, shown = 0;
     const paint = () => {
-      const w = stage.clientWidth, h = stage.clientHeight, small = w < 700;
-      const R = small ? 230 : 420, arcX = small ? 76 : 260, gap = small ? 26 : 44, step = (small ? 27 : 15) * Math.PI / 180;
-      const base = small ? 26 : 38, big = small ? 2.6 : 2.7;
-      const cx = arcX - R, cy = h / 2;
-      stage.style.setProperty('--detail-x', (arcX + gap + base * big * 1.2 + (small ? 0 : 36)) + 'px');
+      const w = stage.clientWidth, h = stage.clientHeight;
+      const R = w * .55, arcX = w * .44, gap = w * .045, step = 34 * Math.PI / 180;
+      const base = Math.max(16, Math.min(22, w * .05)), big = 2.3;
+      const cx = arcX - R, cy = h * .45;
+      stage.style.setProperty('--detail-x', (arcX + gap) + 'px');
+      stage.style.setProperty('--title-y', cy + 'px');
+      stage.style.setProperty('--title-w', (arcX - 24) + 'px');
+      stage.style.setProperty('--detail-y', (cy + base * big * .62) + 'px');
       stage.style.setProperty('--num-size', base + 'px');
       const arc = arcRef.current!;
       arc.setAttribute('cx', String(cx)); arc.setAttribute('cy', String(cy)); arc.setAttribute('r', String(R));
@@ -156,10 +159,10 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
 
   const entry = entries[active];
   return <section className="about-dial" aria-label={title}>
-    <h2>{title}</h2>
     <div className="about-dial-stage" ref={stageRef} tabIndex={0} aria-label={title + ' — use the arrow keys to turn'}
       onKeyDown={e => { if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); go(target.current + 1); }
         if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(target.current - 1); } }}>
+      <h2>{title}</h2>
       <svg className="about-dial-arc" aria-hidden="true"><circle ref={arcRef} /></svg>
       <div className="about-dial-grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       {entries.map((e, i) => <span key={'d' + i} className="about-dial-dot" ref={el => { dotRefs.current[i] = el; }} />)}

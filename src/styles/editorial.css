@@ -707,33 +707,30 @@
 
 /* About résumé as three rotary dials, one under another, set in Outfit like the business card: an arc on the left with
    a dot per entry and the numbers turned around it; the entry at the midpoint is a large number with its details. */
-.about-cv { --outfit:'Outfit Variable', Outfit, 'Pretendard Variable', Pretendard, sans-serif; width:min(1100px, calc(100vw - 64px)); max-width:none;
-  margin:clamp(200px, 30dvh, 340px) auto 0; padding:0; display:flex; flex-direction:column; gap:clamp(80px, 12dvh, 140px); font-family:var(--outfit); }
+.about-cv { --outfit:'Outfit Variable', Outfit, 'Pretendard Variable', Pretendard, sans-serif; width:min(1320px, calc(100vw - 64px)); max-width:none;
+  margin:clamp(200px, 30dvh, 340px) auto 0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:40px; font-family:var(--outfit); }
 .about-cv + * { margin-top:14dvh; }
-.about-dial h2 { margin:0 0 24px; text-align:left; font:500 clamp(24px,2.2vw,34px)/1 var(--outfit); letter-spacing:-.02em; }
-.about-dial-stage { position:relative; height:clamp(460px, 62dvh, 600px); overflow:hidden; outline:none; }
+.about-dial { min-width:0; }
+.about-dial h2 { position:absolute; left:0; top:var(--title-y, 45%); max-width:var(--title-w, 40%); margin:0; transform:translateY(-50%); text-align:left;
+  font:500 clamp(20px,1.7vw,28px)/1.05 var(--outfit); letter-spacing:-.02em; pointer-events:none; overflow-wrap:anywhere; }
+.about-dial-stage { position:relative; height:420px; overflow:hidden; outline:none; }
 .about-dial-stage:focus-visible { box-shadow:inset 0 0 0 1px var(--ink); }
 .about-dial-arc { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .about-dial-arc circle { fill:none; stroke:#d6d6d2; stroke-width:1.2; }
-.about-dial-grip { position:absolute; left:0; top:0; bottom:0; width:var(--detail-x, 40%); touch-action:none; cursor:ns-resize; }
-.about-dial-dot { position:absolute; left:0; top:0; width:7px; height:7px; border-radius:50%; background:#111; pointer-events:none; will-change:transform; }
+.about-dial-grip { position:absolute; left:0; top:0; bottom:0; width:62%; touch-action:none; cursor:ns-resize; }
+.about-dial-dot { position:absolute; left:0; top:0; width:6px; height:6px; border-radius:50%; background:#111; pointer-events:none; will-change:transform; }
 .editorial-site .about-dial-num, .about-dial-num { position:absolute; left:0; top:0; padding:0; border:0; background:none; color:#111; cursor:pointer; transform-origin:left center; will-change:transform;
-  font:700 var(--num-size, 26px)/1 var(--outfit); letter-spacing:-.03em; transition:color .3s; font-variant-numeric:tabular-nums; white-space:nowrap; }
-.about-dial-detail { position:absolute; left:var(--detail-x, 50%); right:0; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:6px;
-  max-width:34em; animation:about-dial-in .5s cubic-bezier(.2,.7,.2,1); pointer-events:none; }
-.about-dial-detail strong { font:500 20px/1.3 var(--outfit); letter-spacing:-.01em; }
-.about-dial-detail span { font:300 17px/1.4 var(--outfit); color:#8a8a84; }
-@keyframes about-dial-in { from { opacity:0; transform:translate(10px, -50%); } to { opacity:1; transform:translateY(-50%); } }
+  font:700 var(--num-size, 22px)/1 var(--outfit); letter-spacing:-.03em; font-variant-numeric:tabular-nums; white-space:nowrap; transition:color .3s; }
+.about-dial-detail { position:absolute; left:var(--detail-x, 30%); top:var(--detail-y, 60%); right:12px; display:flex; flex-direction:column; gap:4px; word-break:keep-all;
+  animation:about-dial-in .5s cubic-bezier(.2,.7,.2,1); pointer-events:none; }
+.about-dial-detail strong { font:500 16px/1.3 var(--outfit); letter-spacing:-.01em; }
+.about-dial-detail span { font:300 14px/1.4 var(--outfit); color:#8a8a84; }
+@keyframes about-dial-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion: reduce) { .about-dial-detail { animation:none; } }
-@media (max-width:760px) {
-  .about-cv { width:calc(100vw - 32px); margin-top:140px; gap:56px; }
-  .about-dial h2 { font-size:26px; }
-  .about-dial-stage { height:440px; margin:0 -16px; }
-  .about-dial-detail { left:calc(var(--detail-x) - 30px); top:calc(50% + 50px); transform:none; right:16px; animation-name:about-dial-in-m; }
-  .about-dial-detail strong { font-size:16px; }
-  .about-dial-detail span { font-size:14px; }
+@media (max-width:1000px) {
+  .about-cv { width:min(560px, calc(100vw - 32px)); grid-template-columns:1fr; gap:48px; }
 }
-@keyframes about-dial-in-m { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+@media (max-width:760px) { .about-cv { margin-top:140px; } .about-dial h2 { font-size:24px; } }
 
 /* the business card under the opening: one large card that leans toward the pointer and turns over on a click */
 .about-card { --rx:0deg; --ry:0deg; position:relative; width:min(720px, calc(100vw - 48px)); aspect-ratio:9/5; margin:0 auto; perspective:1600px; cursor:pointer; outline:none; }
