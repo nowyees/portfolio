@@ -640,6 +640,27 @@
   .editorial-lang { position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:26px; white-space:nowrap; }
 }
 
+/* About: the résumé. Each section's name sits above its rows (year, title, and the work in grey beneath); the rows
+   are left-aligned and the whole group is centred on the page. The contact details sit right under the opening line. */
+.about-opening-contact { margin-top:22px; display:flex; flex-wrap:wrap; justify-content:center; gap:6px 22px; font:400 14px/1.3 var(--sans); }
+.about-opening-contact a:hover, .about-bottom-name button:hover { text-decoration:underline; text-underline-offset:3px; }
+.about-cv { width:fit-content; max-width:calc(100% - 48px); margin:0 auto; padding:0 0 12dvh; }
+.about-cv-block { padding:56px 0; }
+.about-cv-block h2 { margin-bottom:24px; font:400 13px/1.5 var(--sans); }
+.about-cv-block ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:16px; }
+.about-cv-block li { display:grid; grid-template-columns:52px minmax(0, 460px); gap:20px; font:400 15px/1.5 var(--sans); letter-spacing:-.01em; }
+.about-cv-year { color:#8a8a84; font-variant-numeric:tabular-nums; }
+.about-cv-text small { display:block; margin-top:1px; font:400 13px/1.4 var(--sans); color:#8a8a84; }
+.about-bottom { align-items:flex-end; }
+.about-bottom-name { display:flex; flex-direction:column; align-items:center; gap:14px; }
+.about-bottom-name button { padding:0; border:0; background:none; font:inherit; cursor:pointer; }
+@media (max-width:760px) {
+  .about-opening-contact { font-size:13px; gap:6px 16px; }
+  .about-cv { width:calc(100% - 36px); max-width:none; }
+  .about-cv-block { padding:44px 0; }
+  .about-cv-block li { grid-template-columns:40px 1fr; gap:14px; font-size:14px; }
+}
+
 /* Phones: only the four pages, centred, the current one in a black pill. The brand is hidden (SPACE already leads home)
    and KR / EN sits small at the right edge, so the menu reads as one clear row. */
 @media (max-width:760px) {
@@ -660,3 +681,67 @@
   .editorial-nav nav, .editorial-nav nav:has(.is-exposed) { gap:6px; }
 }
 @media (max-width:760px) { body:has(.lab) .editorial-nav::before { height:68px; } }
+
+/* About opening: one justified serif block (every line the same width), a pill opening the second line and a long
+   arrow closing the last, centred as a whole on the page. */
+.about-opening { min-height:auto; padding:clamp(150px, 26dvh, 280px) 24px 0; }
+.about-opening h1 { width:fit-content; max-width:100%; margin:0 auto; text-align:left; }
+.about-opening h1 > span { display:flex; align-items:center; justify-content:space-between; gap:.22em; white-space:nowrap; }
+.about-opening h1 > span:first-child { gap:0; }
+.about-pill { flex:1 0 .9em; height:.7em; margin-top:.06em; border:.065em solid currentColor; border-radius:999px; }
+.about-arrow { flex:1 0 1.1em; min-width:0; width:0; display:flex; align-items:center; height:.36em; margin-top:.24em; margin-left:-.06em; }
+.about-arrow i { flex:1; height:.07em; margin-right:-.06em; background:currentColor; }
+.about-arrow svg { flex:none; height:100%; width:auto; overflow:visible; fill:none; stroke:currentColor; stroke-width:4.4; stroke-linejoin:miter; }
+.about-opening > p { margin-top:56px; }
+.about-cv { padding-top:clamp(80px, 14dvh, 160px); }
+@media (max-width:760px) {
+  .about-opening { padding:22dvh 16px 0; }
+  .about-opening h1 { font-size:clamp(24px, 7.4vw, 40px); }
+  .about-opening > p { margin-top:40px; }
+  .about-cv { padding-top:72px; }
+}
+/* the opening in a heavy grotesk, like the reference */
+.about-opening h1 { font:700 clamp(32px,3.8vw,68px)/1.08 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing:-.03em; }
+.about-pill { border-width:.075em; }
+@media (max-width:760px) { .about-opening h1 { font-size:clamp(22px, 6.8vw, 38px); } }
+
+/* About résumé as three rotary dials, one under another, set in Outfit like the business card: an arc on the left with
+   a dot per entry and the numbers turned around it; the entry at the midpoint is a large number with its details. */
+.about-cv { --outfit:'Outfit Variable', Outfit, 'Pretendard Variable', Pretendard, sans-serif; width:min(1320px, calc(100vw - 64px)); max-width:none;
+  margin:clamp(200px, 30dvh, 340px) auto 0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:40px; font-family:var(--outfit); }
+.about-cv + * { margin-top:14dvh; }
+.about-dial { min-width:0; }
+.about-dial h2 { position:absolute; left:0; top:var(--title-y, 45%); max-width:var(--title-w, 40%); margin:0; transform:translateY(-50%); text-align:left;
+  font:500 clamp(20px,1.7vw,28px)/1.05 var(--outfit); letter-spacing:-.02em; pointer-events:none; overflow-wrap:anywhere; }
+.about-dial-stage { position:relative; height:420px; overflow:hidden; outline:none; }
+.about-dial-stage:focus-visible { box-shadow:inset 0 0 0 1px var(--ink); }
+.about-dial-arc { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.about-dial-arc circle { fill:none; stroke:#d6d6d2; stroke-width:1.2; }
+.about-dial-grip { position:absolute; left:0; top:0; bottom:0; width:62%; touch-action:none; cursor:ns-resize; }
+.about-dial-dot { position:absolute; left:0; top:0; width:6px; height:6px; border-radius:50%; background:#111; pointer-events:none; will-change:transform; }
+.editorial-site .about-dial-num, .about-dial-num { position:absolute; left:0; top:0; padding:0; border:0; background:none; color:#111; cursor:pointer; transform-origin:left center; will-change:transform;
+  font:700 var(--num-size, 22px)/1 var(--outfit); letter-spacing:-.03em; font-variant-numeric:tabular-nums; white-space:nowrap; transition:color .3s; }
+.about-dial-detail { position:absolute; left:0; top:0; display:flex; flex-direction:column; gap:4px; word-break:keep-all;
+  transform-origin:left top; pointer-events:none; will-change:transform, opacity; }
+.about-dial-detail strong { font:500 16px/1.3 var(--outfit); letter-spacing:-.01em; }
+.about-dial-detail span { font:300 14px/1.4 var(--outfit); color:#8a8a84; }
+@media (max-width:1000px) {
+  .about-cv { width:min(560px, calc(100vw - 32px)); grid-template-columns:1fr; gap:48px; }
+}
+@media (max-width:760px) { .about-cv { margin-top:140px; } .about-dial h2 { font-size:24px; } }
+
+/* the business card under the opening: one large card that leans toward the pointer and turns over on a click */
+.about-card { --rx:0deg; --ry:0deg; position:relative; width:min(720px, calc(100vw - 48px)); aspect-ratio:9/5; margin:0 auto; perspective:1600px; cursor:pointer; outline:none; }
+.about-card-tilt { position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+.about-card:hover .about-card-tilt { transition-duration:.2s; }
+.about-card-inner { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.7,.2,1); }
+.about-card.is-turned .about-card-inner { transform:rotateY(180deg); }
+.about-card-face { position:absolute; inset:0; overflow:hidden; border-radius:8px; background:#fff; -webkit-backface-visibility:hidden; backface-visibility:hidden;
+  box-shadow:0 1px 0 rgba(17,17,17,.05), 0 30px 60px -30px rgba(17,17,17,.38), 0 0 0 1px rgba(17,17,17,.08); }
+.about-card-back { transform:rotateY(180deg); }
+.about-card-face img { display:block; width:100%; height:100%; user-select:none; -webkit-user-drag:none; }
+.about-card-back a { position:absolute; border-radius:4px; }
+.about-card:not(.is-turned) .about-card-back a { pointer-events:none; }
+.about-card:focus-visible .about-card-face, .about-card-back a:focus-visible { outline:1px solid var(--ink); outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) { .about-card-inner, .about-card-tilt { transition:none !important; } }
+.about-opening h1.sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); }
