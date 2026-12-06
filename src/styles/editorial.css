@@ -740,8 +740,13 @@
   box-shadow:0 1px 0 rgba(17,17,17,.05), 0 30px 60px -30px rgba(17,17,17,.38), 0 0 0 1px rgba(17,17,17,.08); }
 .about-card-back { transform:rotateY(180deg); }
 .about-card-face img { display:block; width:100%; height:100%; user-select:none; -webkit-user-drag:none; }
-.about-card-back a { position:absolute; border-radius:4px; }
-.about-card:not(.is-turned) .about-card-back a { pointer-events:none; }
-.about-card:focus-visible .about-card-face, .about-card-back a:focus-visible { outline:1px solid var(--ink); outline-offset:3px; }
+.about-card-back a, .editorial-site .about-card-copy, .about-card-copy { position:absolute; padding:0; border:0; border-radius:4px; background:none; cursor:copy; transition:background .2s; }
+.about-card-back a { cursor:pointer; }
+.about-card-back a:hover, .about-card-copy:hover { background:rgba(17,17,17,.06); }
+.about-card:not(.is-turned) .about-card-back a, .about-card:not(.is-turned) .about-card-copy { pointer-events:none; }
+.about-card:focus-visible .about-card-face, .about-card-back a:focus-visible, .about-card-copy:focus-visible { outline:1px solid var(--ink); outline-offset:3px; }
+.about-card-copied { position:absolute; left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); padding:4px 8px; border-radius:999px; background:#111; color:#fff;
+  font:500 11px/1 'Outfit Variable', Outfit, sans-serif; white-space:nowrap; pointer-events:none; animation:about-copied .25s ease-out; }
+@keyframes about-copied { from { opacity:0; transform:translate(-50%, 4px); } to { opacity:1; transform:translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .about-card-inner, .about-card-tilt { transition:none !important; } }
 .about-opening h1.sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); }

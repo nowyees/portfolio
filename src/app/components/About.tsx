@@ -42,16 +42,29 @@ const exhibition: Entry[] = [
 ];
 
 // The business card (from the Figma file) as one large card that leans toward the pointer and turns over on a click
-// (or Enter / Space): the name on the front, the contact details on the back, where the printed phone, email,
-// Instagram and site are live links.
-const CARD_LINKS: { href: string; label: string; box: React.CSSProperties }[] = [
-  { href: 'tel:+821023809280', label: 'Call 010-2380-9280', box: {left:'57.89%',top:'48.80%',width:'19.00%',height:'5.00%'} },
-  { href: 'mailto:ljwoong1104@gmail.com', label: 'Email ljwoong1104@gmail.com', box: {left:'42.11%',top:'54.80%',width:'23.33%',height:'5.00%'} },
-  { href: 'https://instagram.com/now_y_es', label: 'Instagram @now_y_es', box: {left:'65.89%',top:'54.80%',width:'11.00%',height:'5.00%'} },
-  { href: 'https://jaydne.xyz', label: 'jaydne.xyz', box: {left:'47.00%',top:'60.80%',width:'9.78%',height:'5.00%'} },
+// (or Enter / Space): the name on the front, the contact details on the back. There the printed phone, email and
+// Instagram copy themselves to the clipboard when clicked (with a small "Copied" note), and the site is a link.
+const CARD_COPY: { text: string; label: string; box: React.CSSProperties }[] = [
+  { text: '010-2380-9280', label: 'Copy phone number 010-2380-9280', box: {left:'57.89%',top:'48.80%',width:'19.00%',height:'5.00%'} },
+  { text: 'ljwoong1104@gmail.com', label: 'Copy email ljwoong1104@gmail.com', box: {left:'42.11%',top:'54.80%',width:'23.33%',height:'5.00%'} },
+  { text: '@now_y_es', label: 'Copy Instagram @now_y_es', box: {left:'65.89%',top:'54.80%',width:'11.00%',height:'5.00%'} },
 ];
+const CARD_SITE: React.CSSProperties = {left:'47.00%',top:'60.80%',width:'9.78%',height:'5.00%'};
+const copyText = async (text: string) => {
+  try { await navigator.clipboard.writeText(text); return; } catch { /* fall back below */ }
+  const area = document.createElement('textarea');
+  area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+  document.body.appendChild(area); area.select(); document.execCommand('copy'); area.remove();
+};
 function BusinessCards() {
   const [turned, setTurned] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
+  const t = useT();
+  const copy = async (text: string) => {
+    await copyText(text);
+    setCopied(text);
+    window.setTimeout(() => setCopied(c => (c === text ? null : c)), 1400);
+  };
   const cardRef = useRef<HTMLDivElement>(null);
   const lean = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
@@ -60,7 +73,7 @@ function BusinessCards() {
     el.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 14).toFixed(2) + 'deg');
   };
   const rest = () => { cardRef.current?.style.removeProperty('--rx'); cardRef.current?.style.removeProperty('--ry'); };
-  const turn = (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('a')) setTurned(v => !v); };
+  const turn = (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest('a, button')) setTurned(v => !v); };
   return <div id="contact" className={'about-card' + (turned ? ' is-turned' : '')} ref={cardRef} role="button" tabIndex={0}
     aria-label={turned ? 'Business card, contact side. Activate to turn to the front.' : 'Business card. Activate to turn over for contact details.'}
     aria-pressed={turned} onPointerMove={lean} onPointerLeave={rest} onClick={turn}
@@ -69,8 +82,9 @@ function BusinessCards() {
       <div className="about-card-face about-card-front"><img src="/about/card-front.png" alt="Jaydne.L — Industrial designer" draggable={false} /></div>
       <div className="about-card-face about-card-back">
         <img src="/about/card-back.png" alt="Jaewoong Lee — +82 010-2380-9280, ljwoong1104@gmail.com, @now_y_es, jaydne.xyz" draggable={false} />
-        {CARD_LINKS.map(l => <a key={l.href} href={l.href} aria-label={l.label} style={l.box} tabIndex={turned ? 0 : -1}
-          {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} />)}
+        {CARD_COPY.map(c => <button type="button" key={c.text} className="about-card-copy" aria-label={c.label} style={c.box} tabIndex={turned ? 0 : -1}
+          onClick={() => copy(c.text)}>{copied === c.text && <span className="about-card-copied" role="status">{t('복사됨', 'Copied')}</span>}</button>)}
+        <a href="https://jaydne.xyz" aria-label="jaydne.xyz" style={CARD_SITE} tabIndex={turned ? 0 : -1} target="_blank" rel="noopener noreferrer" />
       </div>
     </div></div>
   </div>;
