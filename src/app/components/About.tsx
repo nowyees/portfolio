@@ -86,6 +86,7 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
   const arcRef = useRef<SVGCircleElement>(null);
   const numRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const infoRefs = useRef<(HTMLDivElement | null)[]>([]);
   const target = useRef(0);
   const [active, setActive] = useState(0);
   const last = entries.length - 1;
@@ -103,14 +104,14 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
       stage.style.setProperty('--detail-x', (arcX + gap) + 'px');
       stage.style.setProperty('--title-y', cy + 'px');
       stage.style.setProperty('--title-w', (arcX - 24) + 'px');
-      stage.style.setProperty('--detail-y', (cy + base * big * .62) + 'px');
+      const infoW = w - arcX - gap - 12, infoDrop = base * big * .62;
       stage.style.setProperty('--num-size', base + 'px');
       const arc = arcRef.current!;
       arc.setAttribute('cx', String(cx)); arc.setAttribute('cy', String(cy)); arc.setAttribute('r', String(R));
       entries.forEach((_, i) => {
         const d = i - offset, a = d * step, ad = Math.abs(d);
-        const num = numRefs.current[i], dot = dotRefs.current[i];
-        if (!num || !dot) return;
+        const num = numRefs.current[i], dot = dotRefs.current[i], info = infoRefs.current[i];
+        if (!num || !dot || !info) return;
         const k = Math.max(0, 1 - ad);
         const scale = 1 + (big - 1) * k;
         const x = cx + (R + gap) * Math.cos(a), y = cy + (R + gap) * Math.sin(a);
@@ -118,6 +119,11 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
         num.style.color = k > .5 ? '#111' : '#cfcfcb';
         num.style.opacity = String(ad > 3.4 ? 0 : ad > 2.6 ? 1 - (ad - 2.6) / .8 : 1);
         num.style.visibility = ad > 3.6 ? 'hidden' : 'visible';
+        // the title and details ride with their number around the arc, fading as they leave the midpoint
+        info.style.width = infoW + 'px';
+        info.style.transform = `translate(${x}px, ${y}px) rotate(${a}rad) translateY(${infoDrop}px)`;
+        info.style.opacity = String(Math.max(0, 1 - ad * 1.1));
+        info.style.visibility = ad > .95 ? 'hidden' : 'visible';
         dot.style.transform = `translate(${cx + R * Math.cos(a)}px, ${cy + R * Math.sin(a)}px) translate(-50%, -50%) scale(${1 + k * .6})`;
         dot.style.opacity = String(ad > 3.4 ? 0 : .35 + .65 * k);
       });
@@ -169,10 +175,11 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
       {entries.map((e, i) => <button type="button" key={'n' + i} className={'about-dial-num' + (i === active ? ' is-active' : '')}
         ref={el => { numRefs.current[i] = el; }} onClick={() => go(i)} tabIndex={-1}
         aria-label={e.date.slice(0, 4) + ' ' + t(e.ko, e.en)}>{String(i + 1).padStart(2, '0')}</button>)}
-      <div className="about-dial-detail" aria-live="polite" key={active}>
-        <strong>{t(entry.ko, entry.en)}</strong>
-        <span>{entry.date.slice(0, 4)}{entry.work ? ' — ' + t(...entry.work) : ''}</span>
-      </div>
+      {entries.map((e, i) => <div key={'i' + i} className="about-dial-detail" aria-hidden={i !== active} ref={el => { infoRefs.current[i] = el; }}>
+        <strong>{t(e.ko, e.en)}</strong>
+        <span>{e.date.slice(0, 4)}{e.work ? ' — ' + t(...e.work) : ''}</span>
+      </div>)}
+      <p className="sr-only" aria-live="polite">{t(entry.ko, entry.en)}, {entry.date.slice(0, 4)}</p>
     </div>
   </section>;
 }
