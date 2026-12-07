@@ -153,15 +153,22 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
     frame = requestAnimationFrame(tick);
 
     // wheel / trackpad: step one entry per notch; past either end let the page scroll on
-    let acc = 0, lockUntil = 0;
+    // One entry per gesture. A trackpad swipe sends a long tail of shrinking (inertia) events, so after a step the
+    // rest of that gesture is ignored; a new gesture starts after a short pause or when the deltas grow again
+    // (a fresh push), which a mouse wheel's separate notches also count as.
+    let acc = 0, stepped = false, lastTime = 0, lastMag = 0;
     const wheel = (e: WheelEvent) => {
+      const now = performance.now(), mag = Math.abs(e.deltaY);
+      const fresh = now - lastTime > 180 || mag > lastMag * 1.6 + 4;
+      lastTime = now; lastMag = mag;
+      if (fresh) { stepped = false; acc = 0; }
       const dir = Math.sign(e.deltaY);
       const next = target.current + dir;
-      if (!dir || next < 0 || next > last) { acc = 0; return; }
+      if (!dir || next < 0 || next > last) { if (!stepped) acc = 0; else e.preventDefault(); return; }
       e.preventDefault();
-      if (performance.now() < lockUntil) return;
+      if (stepped) return;
       acc += e.deltaY;
-      if (Math.abs(acc) >= 40) { target.current = next; acc = 0; lockUntil = performance.now() + 260; }
+      if (Math.abs(acc) >= 30) { target.current = next; acc = 0; stepped = true; }
     };
     stage.addEventListener('wheel', wheel, { passive: false });
     return () => { cancelAnimationFrame(frame); stage.removeEventListener('wheel', wheel); };
