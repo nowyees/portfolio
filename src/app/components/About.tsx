@@ -92,7 +92,7 @@ function BusinessCards() {
 
 // Each section is a dial, after a rotary picker: an arc on the left with a dot per entry and the entries' numbers set
 // around it, turned to follow the curve. The entry at the arc's midpoint comes forward as a large number with its
-// title and details beside it. Turn it with the wheel / trackpad, a drag on the arc, an up/down swipe on a phone, the arrow keys, or a click on a
+// title and details beside it. Turn it with the wheel / trackpad or an up/down swipe on its number and title band, the arrow keys, or a click on a
 // number. Once the dial reaches either end, the wheel scrolls the page again.
 function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
   const t = useT();
@@ -110,6 +110,8 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
     const stage = stageRef.current!;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let offset = 0, frame = 0, shown = 0;
+    // the part of the stage that turns the dial: the band holding the large number and its title, right of the arc
+    let zone = { left: 0, top: 0, bottom: 0 };
     const paint = () => {
       const w = stage.clientWidth, h = stage.clientHeight;
       const R = w * .55, arcX = w * .44, gap = w * .045, step = 34 * Math.PI / 180;
@@ -119,6 +121,7 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
       stage.style.setProperty('--title-y', cy + 'px');
       stage.style.setProperty('--title-w', (arcX - 24) + 'px');
       const infoW = w - arcX - gap - 12, infoDrop = base * big * .62;
+      zone = { left: arcX - 28, top: cy - base * big * .7 - 20, bottom: cy + infoDrop + 110 };
       stage.style.setProperty('--num-size', base + 'px');
       const arc = arcRef.current!;
       arc.setAttribute('cx', String(cx)); arc.setAttribute('cy', String(cy)); arc.setAttribute('r', String(R));
@@ -157,7 +160,10 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
     // rest of that gesture is ignored; a new gesture starts after a short pause or when the deltas grow again
     // (a fresh push), which a mouse wheel's separate notches also count as.
     let acc = 0, stepped = false, lastTime = 0, lastMag = 0;
+    const inZone = (x: number, y: number) => { const r = stage.getBoundingClientRect(); x -= r.left; y -= r.top;
+      return x >= zone.left && y >= zone.top && y <= zone.bottom; };
     const wheel = (e: WheelEvent) => {
+      if (!inZone(e.clientX, e.clientY)) return;
       const now = performance.now(), mag = Math.abs(e.deltaY);
       const fresh = now - lastTime > 180 || mag > lastMag * 1.6 + 4;
       lastTime = now; lastMag = mag;
@@ -176,7 +182,7 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
     // At either end, a swipe that would go past it is left to the browser so the page scrolls on. The decision is
     // made on the first move of each touch, while the browser still lets us cancel it.
     let ty = 0, mode: '' | 'dial' | 'page' = '';
-    const tstart = (e: TouchEvent) => { ty = e.touches[0].clientY; mode = ''; };
+    const tstart = (e: TouchEvent) => { ty = e.touches[0].clientY; mode = inZone(e.touches[0].clientX, ty) ? '' : 'page'; };
     const tmove = (e: TouchEvent) => {
       if (e.touches.length > 1 || mode === 'page') return;
       const dy = e.touches[0].clientY - ty;
@@ -195,15 +201,6 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
       stage.removeEventListener('touchstart', tstart); stage.removeEventListener('touchmove', tmove); };
   }, [entries, last]);
 
-  // with a mouse, a vertical drag on the arc turns it, one entry per ~44px (touch is handled above)
-  const drag = useRef<{ y: number; id: number } | null>(null);
-  const onDown = (e: React.PointerEvent) => { if (e.pointerType === 'mouse') drag.current = { y: e.clientY, id: e.pointerId }; };
-  const onMove = (e: React.PointerEvent) => {
-    const d = drag.current; if (!d || d.id !== e.pointerId) return;
-    const dy = e.clientY - d.y;
-    if (Math.abs(dy) > 44) { go(target.current - Math.sign(dy)); d.y = e.clientY; }
-  };
-  const onUp = () => { drag.current = null; };
 
   const entry = entries[active];
   return <section className="about-dial" aria-label={title}>
@@ -212,7 +209,6 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
         if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); go(target.current - 1); } }}>
       <h2>{title}</h2>
       <svg className="about-dial-arc" aria-hidden="true"><circle ref={arcRef} /></svg>
-      <div className="about-dial-grip" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       {entries.map((e, i) => <span key={'d' + i} className="about-dial-dot" ref={el => { dotRefs.current[i] = el; }} />)}
       {entries.map((e, i) => <button type="button" key={'n' + i} className={'about-dial-num' + (i === active ? ' is-active' : '')}
         ref={el => { numRefs.current[i] = el; }} onClick={() => go(i)} tabIndex={-1}
