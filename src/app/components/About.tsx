@@ -92,7 +92,7 @@ function BusinessCards() {
 
 // Each section is a dial, after a rotary picker: an arc on the left with a dot per entry and the entries' numbers set
 // around it, turned to follow the curve. The entry at the arc's midpoint comes forward as a large number with its
-// title and details beside it. Turn it with the wheel / trackpad, a drag on the arc, the arrow keys, or a click on a
+// title and details beside it. Turn it with the wheel / trackpad, a drag on the arc, an up/down swipe on a phone, the arrow keys, or a click on a
 // number. Once the dial reaches either end, the wheel scrolls the page again.
 function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
   const t = useT();
@@ -171,12 +171,33 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
       if (Math.abs(acc) >= 30) { target.current = next; acc = 0; stepped = true; }
     };
     stage.addEventListener('wheel', wheel, { passive: false });
-    return () => { cancelAnimationFrame(frame); stage.removeEventListener('wheel', wheel); };
+
+    // touch: an up/down swipe anywhere on the dial turns it (swipe up = next), one entry per ~48px, like the wheel.
+    // At either end, a swipe that would go past it is left to the browser so the page scrolls on. The decision is
+    // made on the first move of each touch, while the browser still lets us cancel it.
+    let ty = 0, mode: '' | 'dial' | 'page' = '';
+    const tstart = (e: TouchEvent) => { ty = e.touches[0].clientY; mode = ''; };
+    const tmove = (e: TouchEvent) => {
+      if (e.touches.length > 1 || mode === 'page') return;
+      const dy = e.touches[0].clientY - ty;
+      if (!mode) {
+        if (Math.abs(dy) < 4) { e.preventDefault(); return; }
+        const next = target.current - Math.sign(dy);
+        mode = next < 0 || next > last ? 'page' : 'dial';
+        if (mode === 'page') return;
+      }
+      e.preventDefault();
+      if (Math.abs(dy) >= 48) { go(target.current - Math.sign(dy)); ty = e.touches[0].clientY; }
+    };
+    stage.addEventListener('touchstart', tstart, { passive: true });
+    stage.addEventListener('touchmove', tmove, { passive: false });
+    return () => { cancelAnimationFrame(frame); stage.removeEventListener('wheel', wheel);
+      stage.removeEventListener('touchstart', tstart); stage.removeEventListener('touchmove', tmove); };
   }, [entries, last]);
 
-  // a vertical drag on the arc turns it, one entry per ~44px
+  // with a mouse, a vertical drag on the arc turns it, one entry per ~44px (touch is handled above)
   const drag = useRef<{ y: number; id: number } | null>(null);
-  const onDown = (e: React.PointerEvent) => { drag.current = { y: e.clientY, id: e.pointerId }; };
+  const onDown = (e: React.PointerEvent) => { if (e.pointerType === 'mouse') drag.current = { y: e.clientY, id: e.pointerId }; };
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current; if (!d || d.id !== e.pointerId) return;
     const dy = e.clientY - d.y;
