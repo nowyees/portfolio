@@ -92,7 +92,7 @@ function BusinessCards() {
 
 // Each section is a dial, after a rotary picker: an arc on the left with a dot per entry and the entries' numbers set
 // around it, turned to follow the curve. The entry at the arc's midpoint comes forward as a large number with its
-// title and details beside it. Turn it with the wheel / trackpad, a drag on the arc, a sideways swipe on a phone, the arrow keys, or a click on a
+// title and details beside it. Turn it with the wheel / trackpad, a drag on the arc, an up/down swipe on a phone, the arrow keys, or a click on a
 // number. Once the dial reaches either end, the wheel scrolls the page again.
 function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
   const t = useT();
@@ -172,16 +172,22 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
     };
     stage.addEventListener('wheel', wheel, { passive: false });
 
-    // touch: a sideways swipe turns the dial (left = next), one entry per ~56px; an up/down swipe is left to the
-    // browser so the page keeps scrolling. The axis is decided once per touch, after the first few pixels.
-    let tx = 0, ty = 0, axis: '' | 'x' | 'y' = '';
-    const tstart = (e: TouchEvent) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; axis = ''; };
+    // touch: an up/down swipe anywhere on the dial turns it (swipe up = next), one entry per ~48px, like the wheel.
+    // At either end, a swipe that would go past it is left to the browser so the page scrolls on. The decision is
+    // made on the first move of each touch, while the browser still lets us cancel it.
+    let ty = 0, mode: '' | 'dial' | 'page' = '';
+    const tstart = (e: TouchEvent) => { ty = e.touches[0].clientY; mode = ''; };
     const tmove = (e: TouchEvent) => {
-      if (e.touches.length > 1 || axis === 'y') return;
-      const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
-      if (!axis) { if (Math.hypot(dx, dy) < 8) return; axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (axis === 'y') return; }
+      if (e.touches.length > 1 || mode === 'page') return;
+      const dy = e.touches[0].clientY - ty;
+      if (!mode) {
+        if (Math.abs(dy) < 4) { e.preventDefault(); return; }
+        const next = target.current - Math.sign(dy);
+        mode = next < 0 || next > last ? 'page' : 'dial';
+        if (mode === 'page') return;
+      }
       e.preventDefault();
-      if (Math.abs(dx) >= 56) { go(target.current - Math.sign(dx)); tx = e.touches[0].clientX; }
+      if (Math.abs(dy) >= 48) { go(target.current - Math.sign(dy)); ty = e.touches[0].clientY; }
     };
     stage.addEventListener('touchstart', tstart, { passive: true });
     stage.addEventListener('touchmove', tmove, { passive: false });
