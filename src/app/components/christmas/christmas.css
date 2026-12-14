@@ -1,0 +1,24 @@
+/* Christmas theme (src/lib/season.ts turns it on and off). */
+.xmas-snow { position:fixed; inset:0; width:100%; height:100%; z-index:101; pointer-events:none; }
+
+.xmas-bauble, .xmas-light, .xmas-star { position:absolute; left:50%; top:50%; pointer-events:none; }
+.xmas-bauble { width:15px; height:15px; }
+.xmas-bauble::before { content:''; position:absolute; inset:0; border-radius:50%;
+  background:radial-gradient(circle at 33% 30%, rgba(255,255,255,.9) 0 7%, rgba(255,255,255,0) 32%), var(--bauble);
+  box-shadow:inset -2px -3px 4px rgba(0,0,0,.28), 0 1px 2px rgba(0,0,0,.12);
+  animation:xmas-pop .7s cubic-bezier(.3,1.6,.5,1) var(--delay) both; }
+.xmas-bauble::after { content:''; position:absolute; left:50%; top:-2px; width:4px; height:3px; border-radius:1px; transform:translateX(-50%); background:#b4b4b0;
+  animation:xmas-pop .7s cubic-bezier(.3,1.6,.5,1) var(--delay) both; }
+.xmas-light { width:5px; height:5px; }
+.xmas-light::before { content:''; position:absolute; inset:0; border-radius:50%; background:#ffcf4d; box-shadow:0 0 6px 2px rgba(255,176,30,.75);
+  animation:xmas-pop .5s ease var(--delay) both, xmas-twinkle var(--twinkle) ease-in-out var(--delay) infinite alternate; }
+.xmas-star { z-index:1001; }
+.xmas-star svg { display:block; fill:#e2b42b; filter:drop-shadow(0 0 6px rgba(255,196,60,.75)); animation:xmas-pop .8s cubic-bezier(.3,1.6,.5,1) .9s both, xmas-star 3.4s ease-in-out 1.7s infinite; }
+.space-stage.is-leaving :is(.xmas-bauble, .xmas-light, .xmas-star) { opacity:0 !important; transition:opacity .35s ease; }
+
+@keyframes xmas-pop { from { transform:scale(0); opacity:0; } }
+@keyframes xmas-twinkle { from { opacity:.35; } to { opacity:1; } }
+@keyframes xmas-star { 50% { transform:scale(1.12) rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bauble::before, .xmas-bauble::after, .xmas-light::before, .xmas-star svg { animation:none; }
+}

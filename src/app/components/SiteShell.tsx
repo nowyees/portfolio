@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { setLang, useLang } from '../../lib/i18n';
+import { CHRISTMAS } from '../../lib/season';
+import Snow from './christmas/Snow';
+import './christmas/christmas.css';
 
 type ActivePage = 'space' | 'projects' | 'motion' | 'about';
 const items: Array<{ key: ActivePage; label: string; index: string; to: string }> = [
@@ -93,6 +96,7 @@ export default function SiteShell({ active, children }: { active: ActivePage; ch
       </button>
     </header>
     <div id="page-content" key={location.pathname} className="page-enter">{children}</div>
+    {CHRISTMAS && <Snow />}
   </div>;
 }
 
