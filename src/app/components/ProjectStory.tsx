@@ -455,7 +455,6 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
       <header className="story-grid story-title">
         <div style={content}><h1 className="story-rv">{story.name}</h1><p className="story-rv">{story.discipline || 'Space mobility'}<br />{year}</p></div>
       </header>
-      {story.opening && <Bookend clip={story.opening} />}
       {editorial ? <div className={'story-grid story-editorial-opening' + (ratioOf(story.hero) < .9 ? ' is-portrait' : '')}>
         <div className="story-editorial-cover"><Figure image={story.hero} alt={`${story.name} — cover`} priority sizes="(max-width: 900px) 90vw, 48vw" /></div>
         <div className="story-editorial-summary">{intro}</div>
@@ -468,6 +467,7 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
       {story.intro.image && <div className="story-grid"><div className="story-intro-image" style={content}>
         <Figure image={story.intro.image} alt={story.name} />
       </div></div>}
+      {story.opening && <Bookend clip={story.opening} />}
     </section>
     {chapters.map((chapter, i) => <section className="story-chapter" key={chapter.name} aria-label={chapter.name}>
       {chapter.sections[0].kind === 'feature'
