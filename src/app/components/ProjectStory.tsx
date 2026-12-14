@@ -135,13 +135,12 @@ function BackgroundClip({ clip }: { clip: StoryClip }) {
 }
 
 // The clips that open and close a story: muted and looping so the browser lets them play on their own while in view.
-// A clip with sound keeps the native controls, so a visitor can turn the sound on.
-function Bookend({ clip, sound = false }: { clip: StoryClip; sound?: boolean }) {
+function Bookend({ clip }: { clip: StoryClip }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   useAutoPlay(videoRef, clip.src);
   return <div className="story-grid story-bookend"><figure style={content}>
     <video ref={videoRef} src={clip.src} poster={clip.poster} width={clip.w} height={clip.h}
-      muted loop playsInline controls={sound} preload="metadata" aria-label={clip.caption}
+      muted loop playsInline preload="metadata" aria-label={clip.caption}
       style={{ aspectRatio: `${clip.w} / ${clip.h}` }} />
   </figure></div>;
 }
@@ -479,7 +478,7 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
           <a key={link.href} className="detail-external-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
       </p></div>}
     </section>)}
-    {story.closing && <Bookend clip={story.closing} sound />}
+    {story.closing && <Bookend clip={story.closing} />}
     {story.links && <div className="story-grid story-links"><p style={content}>{story.links.map(link =>
       <a key={link.href} className="detail-external-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</p></div>}
     {films.length > 0 && <section className="story-chapter" aria-label="Film">
