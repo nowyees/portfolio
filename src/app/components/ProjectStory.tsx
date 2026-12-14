@@ -134,6 +134,18 @@ function BackgroundClip({ clip }: { clip: StoryClip }) {
   </figure>;
 }
 
+// The clips that open and close a story: muted and looping so the browser lets them play on their own while in view.
+// A clip with sound keeps the native controls, so a visitor can turn the sound on.
+function Bookend({ clip, sound = false }: { clip: StoryClip; sound?: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useAutoPlay(videoRef, clip.src);
+  return <div className="story-grid story-bookend"><figure style={content}>
+    <video ref={videoRef} src={clip.src} poster={clip.poster} width={clip.w} height={clip.h}
+      muted loop playsInline controls={sound} preload="metadata" aria-label={clip.caption}
+      style={{ aspectRatio: `${clip.w} / ${clip.h}` }} />
+  </figure></div>;
+}
+
 function Pinned({ steps, chapter, title }: {
   steps: Extract<StorySection, { kind: 'pinned' }>['steps']; chapter: string; title: string;
 }) {
@@ -455,6 +467,7 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
       {story.intro.image && <div className="story-grid"><div className="story-intro-image" style={content}>
         <Figure image={story.intro.image} alt={story.name} />
       </div></div>}
+      {story.opening && <Bookend clip={story.opening} />}
     </section>
     {chapters.map((chapter, i) => <section className="story-chapter" key={chapter.name} aria-label={chapter.name}>
       {chapter.sections[0].kind === 'feature'
@@ -466,6 +479,7 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
           <a key={link.href} className="detail-external-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
       </p></div>}
     </section>)}
+    {story.closing && <Bookend clip={story.closing} sound />}
     {story.links && <div className="story-grid story-links"><p style={content}>{story.links.map(link =>
       <a key={link.href} className="detail-external-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</p></div>}
     {films.length > 0 && <section className="story-chapter" aria-label="Film">

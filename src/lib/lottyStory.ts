@@ -16,6 +16,9 @@ const tv = (name: string, caption: string): StoryImage => {
 export const lotty: ProjectStory = {
   name: 'Lotty & Lorry', discipline: 'Character robotics', presentation: 'editorial',
   hero: shot('hero', 2382, 2160),
+  // The owner's opening and closing films (01_Intro_Slower, 02_Outro_Jingle), re-encoded for the web at 1920x1080.
+  opening: { src: '/projects/lotty/intro.mp4', poster: '/projects/lotty/intro-poster.webp', w: 1920, h: 1080, caption: 'Lotty & Lorry — Intro' },
+  closing: { src: '/projects/lotty/outro.mp4', poster: '/projects/lotty/outro-poster.webp', w: 1920, h: 1080, caption: 'Lotty & Lorry — Outro' },
   intro: {
     ko: '롯데월드의 로티·로리를 일상에서 만나고 교감하는 로봇으로 확장했습니다.\n캐릭터의 친근한 인상을 간결한 조형에 담고, 표정과 제스처로 방문객에게 먼저 말을 거는 경험을 제안합니다.',
     en: 'Lotty and Lorry bring the warmth of Magic Island into everyday spaces through a simplified robotic form, expressive eyes and playful interaction.',
