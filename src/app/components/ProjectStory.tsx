@@ -134,6 +134,18 @@ function BackgroundClip({ clip }: { clip: StoryClip }) {
   </figure>;
 }
 
+// The clips that open and close a story: muted and looping so the browser lets them play on their own while in view.
+// A clip with sound keeps the native controls, so a visitor can turn the sound on.
+function Bookend({ clip, sound = false }: { clip: StoryClip; sound?: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useAutoPlay(videoRef, clip.src);
+  return <div className="story-grid story-bookend"><figure style={content}>
+    <video ref={videoRef} src={clip.src} poster={clip.poster} width={clip.w} height={clip.h}
+      muted loop playsInline controls={sound} preload="metadata" aria-label={clip.caption}
+      style={{ aspectRatio: `${clip.w} / ${clip.h}` }} />
+  </figure></div>;
+}
+
 function Pinned({ steps, chapter, title }: {
   steps: Extract<StorySection, { kind: 'pinned' }>['steps']; chapter: string; title: string;
 }) {
@@ -443,6 +455,7 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
       <header className="story-grid story-title">
         <div style={content}><h1 className="story-rv">{story.name}</h1><p className="story-rv">{story.discipline || 'Space mobility'}<br />{year}</p></div>
       </header>
+      {story.opening && <Bookend clip={story.opening} />}
       {editorial ? <div className={'story-grid story-editorial-opening' + (ratioOf(story.hero) < .9 ? ' is-portrait' : '')}>
         <div className="story-editorial-cover"><Figure image={story.hero} alt={`${story.name} — cover`} priority sizes="(max-width: 900px) 90vw, 48vw" /></div>
         <div className="story-editorial-summary">{intro}</div>
@@ -466,6 +479,7 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
           <a key={link.href} className="detail-external-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}
       </p></div>}
     </section>)}
+    {story.closing && <Bookend clip={story.closing} sound />}
     {story.links && <div className="story-grid story-links"><p style={content}>{story.links.map(link =>
       <a key={link.href} className="detail-external-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a>)}</p></div>}
     {films.length > 0 && <section className="story-chapter" aria-label="Film">

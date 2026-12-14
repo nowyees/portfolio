@@ -749,3 +749,8 @@
 @keyframes about-copied { from { opacity:0; transform:translate(-50%, 4px); } to { opacity:1; transform:translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .about-card-inner, .about-card-tilt { transition:none !important; } }
 .about-opening h1.sr-only { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); }
+
+/* Opening and closing clips of a story (e.g. Lotty & Lorry intro / outro). */
+.story-bookend { margin:clamp(32px, 6vw, 88px) 0; }
+.story-bookend figure { margin:0; }
+.story-bookend video { display:block; width:100%; height:auto; max-height:85svh; object-fit:contain; background:#fff; }
