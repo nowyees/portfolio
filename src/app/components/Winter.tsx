@@ -3,9 +3,12 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import './winter.css';
 
+const seasonStart = Date.parse('2026-12-15T00:00:00+09:00');
+const seasonEnd = Date.parse('2026-12-26T00:00:00+09:00');
+
 function inSeason() {
   const now = Date.now();
-  return now >= Date.parse('2026-12-15T00:00:00+09:00') && now < Date.parse('2027-01-01T00:00:00+09:00');
+  return now >= seasonStart && now < seasonEnd;
 }
 
 const Season = createContext(false);
@@ -20,8 +23,20 @@ export function WinterLayout() {
     if (mode === 'on' || mode === 'off') setOverride(mode);
   }, [search]);
   useEffect(() => {
-    const timer = window.setInterval(() => setSeason(inSeason()), 60000);
-    return () => clearInterval(timer);
+    let timer: number;
+    function syncSeason() {
+      window.clearTimeout(timer);
+      setSeason(inSeason());
+      const now = Date.now();
+      const next = now < seasonStart ? seasonStart : seasonEnd;
+      if (now < next) timer = window.setTimeout(syncSeason, Math.min(next - now, 2147483647));
+    }
+    syncSeason();
+    document.addEventListener('visibilitychange', syncSeason);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', syncSeason);
+    };
   }, []);
   const active = (override === 'on' || (override !== 'off' && season))
     && !/^\/(admin|drafts)(\/|$)/i.test(pathname);
