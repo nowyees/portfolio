@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import SiteShell from './SiteShell';
 import { Winter, useWinter } from './Winter';
 import { usePortfolio, imageUrl } from '../../lib/usePortfolio';
+import { CHRISTMAS } from '../../lib/season';
+import TreeDecor, { cardOnTree, treePoint, TREE_DROP, type TreeDecorHandle } from './christmas/TreeDecor';
 import { easeInOut, holdPageEnter, prefersReducedMotion, projectKey, recedeIntoProject, saveOrb, snapshotItem, takeGrid, type SnapshotItem } from '../../lib/orbTransition';
 
 type Arrival = { start: number; from: Array<{ x: number; y: number; w: number } | null> };
@@ -76,6 +78,7 @@ export default function Home() {
   const focus = useRef({ index: -1 });
   const rotation = useRef({ x: .12, y: .35, vx: 0, vy: 0, drag: false, moved: false, distance: 0, px: 0, py: 0, hover: false, leaving: 0 });
   const arrival = useRef<Arrival | null>(null);
+  const decor = useRef<TreeDecorHandle>(null);
   const pendingGrid = useRef<SnapshotItem[] | null | undefined>(undefined);
   const clearPreview = () => {
     if (rotation.current.leaving) return;
@@ -149,18 +152,26 @@ export default function Home() {
       const radius = Math.min(width * .33, height * .31, 315) * (1 - sink * .3);
       const mobile = width < 700;
       const arrive = arrival.current;
+      const drop = CHRISTMAS ? radius * TREE_DROP : 0;
+      if (CHRISTMAS) decor.current?.update({ turn: r.y, tilt: r.x, radius, mobile, drop });
       items.forEach((_, i) => {
         const node = cardsRef.current[i];
         if (!node) return;
-        const py = 1 - 2 * (i + .5) / items.length;
-        const spread = Math.sqrt(1 - py * py);
+        let px: number, y: number, z: number;
         const angle = i * 2.39996323 + r.y;
-        const px = Math.cos(angle) * spread;
-        const pz = Math.sin(angle) * spread;
-        const y = py * Math.cos(r.x) - pz * Math.sin(r.x);
-        const z = py * Math.sin(r.x) + pz * Math.cos(r.x);
+        if (CHRISTMAS) {
+          // Christmas: the cards wind up a cone, a tree (christmas/TreeDecor.tsx)
+          ({ x: px, y, z } = treePoint(cardOnTree(i, items.length), angle, r.x));
+        } else {
+          const py = 1 - 2 * (i + .5) / items.length;
+          const spread = Math.sqrt(1 - py * py);
+          px = Math.cos(angle) * spread;
+          const pz = Math.sin(angle) * spread;
+          y = py * Math.cos(r.x) - pz * Math.sin(r.x);
+          z = py * Math.sin(r.x) + pz * Math.cos(r.x);
+        }
         const depth = .76 + (z + 1) * .19;
-        let w = (mobile ? 44 : 82) * depth, tx = px * radius, ty = y * radius;
+        let w = (mobile ? 44 : 82) * depth * (CHRISTMAS ? .74 : 1), tx = px * radius, ty = y * radius + drop;
         const start = arrive?.from[i];
         if (arrive && start) {
           const p = easeInOut(Math.max(0, Math.min(1, (now - arrive.start - Math.min(i * 14, 260)) / 1150)));
@@ -247,6 +258,7 @@ export default function Home() {
               </Link>
             );
           })}
+          {CHRISTMAS && <TreeDecor ref={decor} />}
         </div>
         <SpaceNotes />
       </main>
