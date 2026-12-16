@@ -1,0 +1,53 @@
+.winter-tray {
+  position:absolute; left:50%; top:calc(50% + min(33vw,31dvh,315px) + 8px);
+  width:min(94vw,44dvh,530px);
+  transform:translateX(-54.3%); pointer-events:none;
+}
+.winter-tray img { display:block; width:100%; min-height:calc(50dvh - min(33vw,31dvh,315px)); }
+.winter-tray::after {
+  content:""; position:absolute; left:54.3%; top:11%; width:56%; height:12%;
+  transform:translate(-50%,-50%); background:radial-gradient(ellipse,#26172354,transparent 70%);
+}
+.winter-snow { position:fixed; z-index:101; inset:0; width:100%; height:100%; pointer-events:none; }
+.winter-star {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none;
+  width:clamp(22px,3.7vh,38px); z-index:50; transition:opacity .22s;
+}
+.winter:has(.is-leaving) .winter-star { opacity:0; }
+.winter-music g, .winter-music rect { transform-origin: center; }
+.winter-music g {
+  transform:scaleY(.1);
+  transition:transform .28s ease-in-out calc((2 - var(--step)) * 40ms);
+}
+.winter-music[data-playing="true"] g {
+  transform:scaleY(var(--peak));
+  transition:transform .36s cubic-bezier(.18,.95,.35,1.18) calc(var(--step) * 45ms);
+}
+@media (prefers-reduced-motion:no-preference) {
+  /* Two beats of December Orbit at 104 BPM. */
+  .winter-music rect {
+    animation:orbit-pulse 1.153846s ease-in-out infinite;
+    animation-delay:calc(.45s + var(--step) * 72ms);
+    animation-play-state:paused;
+  }
+  .winter-music[data-playing="true"] rect { animation-play-state:running; }
+  .winter-music g:nth-child(even) rect { animation-direction:reverse; }
+  .winter-music g:nth-child(4) rect { animation-duration:1.730769s; }
+  @keyframes orbit-pulse {
+    0%,100% { transform:scaleY(1); }
+    24% { transform:scaleY(.38); }
+    50% { transform:scaleY(.83); }
+    76% { transform:scaleY(.54); }
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .winter-music g, .winter-music[data-playing="true"] g { transition:none; }
+}
+.winter-music {
+  position:fixed; top:11px; right:8px; z-index:102; width:40px; height:40px;
+  display:grid; place-items:center; background:rgba(255,255,255,.88);
+  border:0; padding:0; color:#111; cursor:pointer;
+}
+@media(max-width:1024px) {
+  .winter-music { top:auto; bottom:max(10px,env(safe-area-inset-bottom)); border-radius:50%; }
+}

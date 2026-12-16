@@ -5,8 +5,10 @@ import About from "./components/About";
 import ProjectDetail from "./components/ProjectDetail";
 import AdminPage from "./components/AdminPage";
 import FreeDive from "./components/FreeDive";
+import { WinterLayout } from "./components/Winter";
 
 export const router = createBrowserRouter([
+  { Component: WinterLayout, children: [
   { path: "/", Component: Home },
   { path: "/projects", Component: Projects },
   { path: "/about", Component: About },
@@ -25,4 +27,5 @@ export const router = createBrowserRouter([
   { path: "/motion/:id?", loader: ({ params }) => redirect(params.id ? "/lab/" + params.id : "/lab") },
   // Blender robot-hand car scene, real-time (three.js loads only here)
   { path: "/lab/robot", lazy: async () => ({ Component: (await import("./components/RobotLab")).default }) },
+  ] },
 ]);

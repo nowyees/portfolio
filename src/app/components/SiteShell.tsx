@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { useWinter } from './Winter';
 import { setLang, useLang } from '../../lib/i18n';
 
 type ActivePage = 'space' | 'projects' | 'motion' | 'about';
@@ -64,6 +65,7 @@ function playClick() {
 }
 
 export default function SiteShell({ active, children }: { active: ActivePage; children: React.ReactNode }) {
+  const winter = useWinter();
   const location = useLocation(), navigate = useNavigate();
   const [soundOn, setSoundOn] = useState(soundEnabled);
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function SiteShell({ active, children }: { active: ActivePage; ch
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
   }, [active, navigate]);
-  return <div className="editorial-site" onClick={event => { if ((event.target as HTMLElement).closest('a, button')) playClick(); }}>
+  return <div className="editorial-site" onClick={event => { if (!winter && (event.target as HTMLElement).closest('a, button')) playClick(); }}>
     <a href="#page-content" className="skip-link">Skip to content</a>
     <header className="editorial-nav">
       <div className="editorial-nav-center">
@@ -87,10 +89,10 @@ export default function SiteShell({ active, children }: { active: ActivePage; ch
           <LangSwitch />
         </nav>
       </div>
-      <button type="button" className={'editorial-sound ' + (soundOn ? 'is-on' : '')} aria-label={soundOn ? 'Turn off sound' : 'Turn on sound'} aria-pressed={soundOn}
+      {!winter && <button type="button" className={'editorial-sound ' + (soundOn ? 'is-on' : '')} aria-label={soundOn ? 'Turn off sound' : 'Turn on sound'} aria-pressed={soundOn}
         onClick={() => { soundEnabled = !soundEnabled; setSoundOn(soundEnabled); }}>
         <span aria-hidden="true" />
-      </button>
+      </button>}
     </header>
     <div id="page-content" key={location.pathname} className="page-enter">{children}</div>
   </div>;

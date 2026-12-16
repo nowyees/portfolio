@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import SiteShell from './SiteShell';
+import { Winter, useWinter } from './Winter';
 import { usePortfolio, imageUrl } from '../../lib/usePortfolio';
 import { easeInOut, holdPageEnter, prefersReducedMotion, projectKey, recedeIntoProject, saveOrb, snapshotItem, takeGrid, type SnapshotItem } from '../../lib/orbTransition';
 
@@ -66,6 +67,7 @@ function SpaceNotes() {
 }
 
 export default function Home() {
+  const winter = useWinter();
   const projects = usePortfolio();
   const navigate = useNavigate();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -203,7 +205,8 @@ export default function Home() {
 
   return (
     <SiteShell active="space">
-      <main className="creative-space">
+      <main className={'creative-space' + (winter ? ' winter' : '')}>
+        {winter && <Winter />}
         <h1 className="sr-only">Lee Jae Woong — Creative Space</h1>
         <div className="space-stage" ref={stageRef} aria-label="Interactive project gallery"
           onKeyDown={event => { if (event.key === 'Escape') clearPreview(); }}
