@@ -733,6 +733,14 @@
 .about-card { --rx:0deg; --ry:0deg; position:relative; width:min(720px, calc(100vw - 48px)); aspect-ratio:9/5; margin:0 auto; perspective:1600px; cursor:pointer; outline:none; }
 .about-card-tilt { position:absolute; inset:0; transform-style:preserve-3d; transform:rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .5s cubic-bezier(.2,.7,.2,1); }
 .about-card:hover .about-card-tilt { transition-duration:.2s; }
+.about-card.is-previewing .about-card-tilt {
+  transform:translateY(-6px) rotateX(6deg) rotateY(-11deg) rotateZ(-1.5deg);
+  transition:transform .52s cubic-bezier(.24,.7,.25,1);
+}
+.about-card.is-previewing.is-turned .about-card-tilt {
+  transform:translateY(-3px) rotateX(-2deg) rotateY(3deg) rotateZ(.6deg);
+  transition-duration:.88s;
+}
 .about-card-inner { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .9s cubic-bezier(.2,.7,.2,1); }
 .about-card.is-turned .about-card-inner { transform:rotateY(180deg); }
 .about-card-face { position:absolute; inset:0; overflow:hidden; border-radius:8px; background:#fff; -webkit-backface-visibility:hidden; backface-visibility:hidden;

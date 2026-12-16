@@ -66,6 +66,33 @@ function BusinessCards() {
     window.setTimeout(() => setCopied(c => (c === text ? null : c)), 1400);
   };
   const cardRef = useRef<HTMLDivElement>(null);
+  const preview = useRef<AbortController | null>(null);
+  const takeControl = () => preview.current?.abort();
+  useEffect(() => {
+    const el = cardRef.current!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches) return;
+    const controller = new AbortController();
+    preview.current = controller;
+    const timers: number[] = [];
+    const after = (ms: number, run: () => void) => timers.push(window.setTimeout(run, ms));
+    const stop = () => controller.abort();
+    controller.signal.addEventListener('abort', () => {
+      timers.forEach(id => window.clearTimeout(id));
+      el.classList.remove('is-previewing');
+      preview.current = null;
+    }, { once: true });
+    motion.addEventListener('change', stop, { signal: controller.signal });
+    // Wait for both faces so a cold load never flips to blank paper.
+    Promise.all(Array.from(el.querySelectorAll('img'), img => img.decode())).then(() => {
+      if (controller.signal.aborted) return;
+      after(360, () => el.classList.add('is-previewing'));
+      after(830, () => setTurned(true));
+      after(2480, () => setTurned(false));
+      after(2780, stop);
+    }).catch(stop);
+    return stop;
+  }, []);
   const lean = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse') return;
     const el = cardRef.current!, r = el.getBoundingClientRect();
@@ -77,6 +104,7 @@ function BusinessCards() {
   return <div id="contact" className={'about-card' + (turned ? ' is-turned' : '')} ref={cardRef} role="button" tabIndex={0}
     aria-label={turned ? 'Business card, contact side. Activate to turn to the front.' : 'Business card. Activate to turn over for contact details.'}
     aria-pressed={turned} onPointerMove={lean} onPointerLeave={rest} onClick={turn}
+    onPointerDown={takeControl} onFocus={takeControl} onClickCapture={takeControl}
     onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setTurned(v => !v); } }}>
     <div className="about-card-tilt"><div className="about-card-inner">
       <div className="about-card-face about-card-front"><img src="/about/card-front.png" alt="Jaydne.L — Industrial designer" draggable={false} /></div>

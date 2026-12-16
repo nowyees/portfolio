@@ -57,8 +57,14 @@ function WinterMusic() {
       if (event.target instanceof Element && event.target.closest('.winter-music')) return;
       void audio.play().catch(() => setPlaying(false));
     };
-    window.addEventListener('click', start, { once: true, capture: true });
+    let active = true;
+    void audio.play().catch(error => {
+      if (active && error.name === 'NotAllowedError') {
+        window.addEventListener('click', start, { once: true, capture: true });
+      }
+    });
     return () => {
+      active = false;
       window.removeEventListener('click', start, true);
       audio.pause();
     };
