@@ -1,9 +1,14 @@
 .winter-tray {
-  position:absolute; left:50%; top:calc(50% + min(33vw,31dvh,315px) + 8px);
+  --radius:min(33vw,31dvh,315px);
+  position:absolute; left:50%; top:calc(50% + var(--radius) + 8px);
   width:min(94vw,44dvh,530px);
   transform:translateX(-54.3%); pointer-events:none;
 }
-.winter-tray img { display:block; width:100%; min-height:calc(50dvh - min(33vw,31dvh,315px)); }
+@media (max-width:1024px) {
+  /* The cut edge starts at y=718 in the 1559px-wide image. Keep it offscreen. */
+  .winter-tray { min-width:min(93vw,calc((50dvh - var(--radius) - 6px) * 2.18)); }
+}
+.winter-tray img { display:block; width:100%; min-height:calc(50dvh - var(--radius)); }
 .winter-tray::after {
   content:""; position:absolute; left:54.3%; top:11%; width:56%; height:12%;
   transform:translate(-50%,-50%); background:radial-gradient(ellipse,#26172354,transparent 70%);
