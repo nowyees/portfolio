@@ -146,7 +146,8 @@ export default function Home() {
       }
       r.x = Math.max(-.8, Math.min(.8, r.x));
       const sink = r.leaving ? easeInOut(Math.min(1, (now - r.leaving) / 650)) : 0;
-      const radius = Math.min(width * .33, height * .31, 315) * (1 - sink * .3);
+      const scale = Math.max(1, Math.min(width / 1920, height / 960));
+      const radius = Math.min(width * .33, height * .31, 315 * scale) * (1 - sink * .3);
       const mobile = width < 700;
       const arrive = arrival.current;
       items.forEach((_, i) => {
@@ -160,7 +161,7 @@ export default function Home() {
         const y = py * Math.cos(r.x) - pz * Math.sin(r.x);
         const z = py * Math.sin(r.x) + pz * Math.cos(r.x);
         const depth = .76 + (z + 1) * .19;
-        let w = (mobile ? 44 : 82) * depth, tx = px * radius, ty = y * radius;
+        let w = (mobile ? 44 : 82 * scale) * depth, tx = px * radius, ty = y * radius;
         const start = arrive?.from[i];
         if (arrive && start) {
           const p = easeInOut(Math.max(0, Math.min(1, (now - arrive.start - Math.min(i * 14, 260)) / 1150)));
@@ -171,7 +172,7 @@ export default function Home() {
         node.style.zIndex = String(f.index === i ? 999 : Math.round((z + 1) * 50));
         // Cards turning onto the far side of the orb soften as if seen through frosted glass.
         const back = r.leaving ? 0 : Math.max(0, Math.min(1, (-z - .05) / .75));
-        node.style.filter = back > .01 ? 'blur(' + (back * 3.5).toFixed(2) + 'px)' : '';
+        node.style.filter = back > .01 ? 'blur(' + (back * 3.5 * scale).toFixed(2) + 'px)' : '';
         node.style.opacity = r.leaving ? '' : String(1 - back * .18);
         if (f.index === i) node.style.filter = '';
       });

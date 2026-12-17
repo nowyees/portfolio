@@ -38,8 +38,10 @@ export function WinterLayout() {
       document.removeEventListener('visibilitychange', syncSeason);
     };
   }, []);
-  const active = (override === 'on' || (override !== 'off' && season))
-    && !/^\/(admin|drafts)(\/|$)/i.test(pathname);
+  // Lab embeds the robot scene in an iframe. It has its own audio controls.
+  const active = window.self === window.top
+    && (override === 'on' || (override !== 'off' && season))
+    && !/^\/(admin|drafts|lab\/robot)(\/|$)/i.test(pathname);
   return <Season.Provider value={active}>
     <Outlet />
     {active && !/^\/project\//i.test(pathname) && <Snow />}
@@ -53,25 +55,11 @@ function WinterMusic() {
   useEffect(() => {
     const audio = ref.current!;
     audio.volume = .32;
-    const start = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest('.winter-music')) return;
-      void audio.play().catch(() => setPlaying(false));
-    };
-    let active = true;
-    void audio.play().catch(error => {
-      if (active && error.name === 'NotAllowedError') {
-        window.addEventListener('click', start, { once: true, capture: true });
-      }
-    });
-    return () => {
-      active = false;
-      window.removeEventListener('click', start, true);
-      audio.pause();
-    };
+    return () => audio.pause();
   }, []);
   const label = playing ? 'Pause December Orbit' : 'Play December Orbit';
   return createPortal(<>
-    <audio ref={ref} src="/december-orbit.mp3" loop preload="metadata"
+    <audio ref={ref} src="/december-orbit.mp3" loop preload="none"
       onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onWaiting={() => setPlaying(false)} onError={() => setPlaying(false)} />
     <button className="winter-music" type="button" aria-label={label} title={label} data-playing={playing}

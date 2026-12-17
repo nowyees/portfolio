@@ -1,12 +1,10 @@
 .winter-tray {
-  --radius:min(33vw,31dvh,315px);
-  position:absolute; left:50%; top:calc(50% + var(--radius) + 8px);
-  width:min(94vw,44dvh,530px);
-  transform:translateX(-54.3%); pointer-events:none;
-}
-@media (max-width:1024px) {
+  --radius:min(33vw,31dvh,calc(315px * var(--display-scale)));
+  position:absolute; left:50%; top:calc(50% + var(--radius) + 8px * var(--display-scale));
+  width:min(94vw,44dvh,calc(530px * var(--display-scale)));
   /* The cut edge starts at y=718 in the 1559px-wide image. Keep it offscreen. */
-  .winter-tray { min-width:min(93vw,calc((50dvh - var(--radius) - 6px) * 2.18)); }
+  min-width:min(93vw,calc((50dvh - var(--radius) - 6px * var(--display-scale)) * 2.18));
+  transform:translateX(-54.3%); pointer-events:none;
 }
 .winter-tray img { display:block; width:100%; min-height:calc(50dvh - var(--radius)); }
 .winter-tray::after {
@@ -16,7 +14,7 @@
 .winter-snow { position:fixed; z-index:101; inset:0; width:100%; height:100%; pointer-events:none; }
 .winter-star {
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); pointer-events:none;
-  width:clamp(22px,3.7vh,38px); z-index:50; transition:opacity .22s;
+  width:clamp(22px,3.7vh,calc(38px * var(--display-scale))); z-index:50; transition:opacity .22s;
 }
 .winter:has(.is-leaving) .winter-star { opacity:0; }
 .winter-music g, .winter-music rect { transform-origin: center; }
@@ -49,6 +47,7 @@
   .winter-music g, .winter-music[data-playing="true"] g { transition:none; }
 }
 .winter-music {
+  zoom:var(--display-scale);
   position:fixed; top:11px; right:8px; z-index:102; width:40px; height:40px;
   display:grid; place-items:center; background:rgba(255,255,255,.88);
   border:0; padding:0; color:#111; cursor:pointer;
