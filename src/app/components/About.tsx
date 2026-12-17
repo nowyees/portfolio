@@ -188,7 +188,7 @@ function CvDial({ title, entries }: { title: string; entries: Entry[] }) {
     // rest of that gesture is ignored; a new gesture starts after a short pause or when the deltas grow again
     // (a fresh push), which a mouse wheel's separate notches also count as.
     let acc = 0, stepped = false, lastTime = 0, lastMag = 0;
-    const inZone = (x: number, y: number) => { const r = stage.getBoundingClientRect(); x -= r.left; y -= r.top;
+    const inZone = (x: number, y: number) => { const r = stage.getBoundingClientRect(); x = (x - r.left) * stage.clientWidth / r.width; y = (y - r.top) * stage.clientHeight / r.height;
       return x >= zone.left && y >= zone.top && y <= zone.bottom; };
     const wheel = (e: WheelEvent) => {
       if (!inZone(e.clientX, e.clientY)) return;

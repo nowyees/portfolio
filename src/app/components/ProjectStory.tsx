@@ -251,7 +251,7 @@ function ScrollSequence({ children, label, className = '' }: { children: React.R
       const travel = Math.max(0, rail.scrollWidth - viewport.clientWidth);
       const stationary = !!el.closest('.is-editorial-draft') && travel < 1;
       el.dataset.stationary = String(stationary);
-      el.style.height = pinned() && !stationary ? `${window.innerHeight + travel}px` : '';
+      el.style.height = pinned() && !stationary ? `${window.innerHeight * el.clientWidth / el.getBoundingClientRect().width + travel}px` : '';
       place();
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(place); };
@@ -424,7 +424,7 @@ export default function ProjectStory({ story: source, year, films: projectFilms 
   const jump = (i: number) => {
     const target = rootRef.current?.querySelectorAll<HTMLElement>('.story-chapter')[i];
     const anchor = target?.querySelector<HTMLElement>('.story-chapter-head > div, .story-title > div');
-    if (anchor) window.scrollTo({ top: anchor.getBoundingClientRect().top + window.scrollY - 80,
+    if (anchor) window.scrollTo({ top: anchor.getBoundingClientRect().top + window.scrollY - 80 * (Number(getComputedStyle(document.documentElement).getPropertyValue("--display-scale")) || 1),
       behavior: reduceMotion() ? 'auto' : 'smooth' });
   };
   const head = (i: number, name: string) => <header className="story-grid story-chapter-head">

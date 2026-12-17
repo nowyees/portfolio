@@ -52,10 +52,10 @@ export default function ProjectDetail() {
     if (!gallery) return;
     const slides = Array.from(gallery.querySelectorAll<HTMLElement>('.detail-media-item'));
     if (!slides.length) return;
-    const galleryCenter = gallery.getBoundingClientRect().left + gallery.clientWidth * .5;
+    const galleryCenter = gallery.getBoundingClientRect().left + gallery.getBoundingClientRect().width * .5;
     const currentIndex = slides.reduce((closest, slide, index) => {
-      const center = slide.getBoundingClientRect().left + slide.offsetWidth * .5;
-      const closestCenter = slides[closest].getBoundingClientRect().left + slides[closest].offsetWidth * .5;
+      const center = slide.getBoundingClientRect().left + slide.getBoundingClientRect().width * .5;
+      const closestCenter = slides[closest].getBoundingClientRect().left + slides[closest].getBoundingClientRect().width * .5;
       return Math.abs(center - galleryCenter) < Math.abs(closestCenter - galleryCenter) ? index : closest;
     }, 0);
     const nextIndex = (currentIndex + direction + slides.length) % slides.length;
@@ -133,7 +133,7 @@ export default function ProjectDetail() {
             if (!dragRef.current.active) return;
             const distance = event.clientX - dragRef.current.startX;
             if (Math.abs(distance) > 5) dragRef.current.moved = true;
-            event.currentTarget.scrollLeft = dragRef.current.scrollLeft - distance;
+            event.currentTarget.scrollLeft = dragRef.current.scrollLeft - distance * event.currentTarget.clientWidth / event.currentTarget.getBoundingClientRect().width;
             if (dragRef.current.moved) event.preventDefault();
           }}
           onPointerUp={event => {
